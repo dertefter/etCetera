@@ -25,6 +25,7 @@ import com.dertefter.data.dto.me.SavePinRequestDto
 import com.dertefter.data.dto.me.UpdateMeRequestDto
 import com.dertefter.data.dto.me.UpdateMeResponse
 import com.dertefter.data.dto.me.UpdatePrivacyRequestDto
+import com.dertefter.data.dto.messenger.ChatDto
 import com.dertefter.data.dto.messenger.ChatsResponseDto
 import com.dertefter.data.dto.messenger.FileLinksRequestDto
 import com.dertefter.data.dto.messenger.FileLinksResponseDto
@@ -414,6 +415,12 @@ class RemoteDataSourceImpl(
     override suspend fun getMessengerChats(limit: Int, before: String?): Result<ChatsResponseDto> {
         return runCatching {
             apiService.messengerChats(limit = limit, before = before).handleResponse { it }.getOrThrow()
+        }
+    }
+
+    override suspend fun getMessengerChat(chatId: String): Result<ChatDto> {
+        return runCatching {
+            apiService.getMessengerChat(chatId = chatId).handleResponse { it }.getOrThrow()
         }
     }
 

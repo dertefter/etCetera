@@ -14,10 +14,15 @@ import com.jamal_aliev.paginator.cursor.bookmark.CursorBookmark
 import com.jamal_aliev.paginator.cursor.cache.eviction.CursorMostRecentPagingCache
 import com.jamal_aliev.paginator.cursor.dsl.mutableCursorPaginator
 import com.jamal_aliev.paginator.cursor.load.CursorLoadResult
+import com.jamal_aliev.paginator.cursor.extension.find
+import com.jamal_aliev.paginator.cursor.extension.updateWhere
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.lang.ref.WeakReference
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
 @SingleIn(AppScope::class)
@@ -28,6 +33,7 @@ class MessangerRepositoryImpl(
     private val crashlyticsRepository: CrashlyticsRepository,
 ) : MessangerRepository {
 
+    private val chatsFlows = ConcurrentHashMap<String, MutableStateFlow<ChatDto?>>()
     private val activeChatsPaginators = CopyOnWriteArrayList<WeakReference<MutableCursorPaginator<String, ChatDto>>>()
     private val activeMessagesPaginators = CopyOnWriteArrayList<WeakReference<MutableCursorPaginator<String, MessageDto>>>()
 
@@ -46,6 +52,10 @@ class MessangerRepositoryImpl(
                     remote = {
                         val data = remoteDataSource.getMessengerChats(limit = 100, before = requestCursor)
                             .onFailureLog(crashlyticsRepository).getOrThrow()
+
+                        data.chats.forEach { chat ->
+                            chatsFlows.getOrPut(chat.chatId) { MutableStateFlow(null) }.value = chat
+                        }
 
                         CursorLoadResult(
                             data = data.chats,
@@ -155,6 +165,43 @@ class MessangerRepositoryImpl(
             initialCursor = CursorBookmark(prev = null, self = "initial", next = null)
         }.also {
             activeMessagesPaginators.add(WeakReference(it))
+        }
+    }
+
+    override fun getChat(chatId: String): Flow<ChatDto?> {
+        val flow = chatsFlows.getOrPut(chatId) { MutableStateFlow(findChatInPaginators(chatId)) }
+        if (flow.value == null) {
+            findChatInPaginators(chatId)?.let { flow.value = it }
+        }
+        return flow
+    }
+
+    override suspend fun updateChat(chatId: String): Result<ChatDto> {
+        return remoteDataSource.getMessengerChat(chatId)
+            .onFailureLog(crashlyticsRepository)
+            .onSuccess { updatedChat ->
+                updateChatInMem(updatedChat)
+            }
+    }
+
+    private fun findChatInPaginators(chatId: String): ChatDto? {
+        activeChatsPaginators.removeIf { it.get() == null }
+        for (ref in activeChatsPaginators) {
+            val paginator = ref.get() ?: continue
+            val chat = paginator.find { it.chatId == chatId }
+            if (chat != null) return chat
+        }
+        return null
+    }
+
+    private fun updateChatInMem(chatDto: ChatDto) {
+        chatsFlows.getOrPut(chatDto.chatId) { MutableStateFlow(null) }.value = chatDto
+        activeChatsPaginators.removeIf { it.get() == null }
+        activeChatsPaginators.forEach { ref ->
+            ref.get()?.updateWhere(
+                predicate = { it.chatId == chatDto.chatId },
+                transform = { chatDto }
+            )
         }
     }
 }

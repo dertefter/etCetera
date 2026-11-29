@@ -24,6 +24,7 @@ import com.dertefter.data.dto.followers.FollowersResponseDataDto
 import com.dertefter.data.dto.me.UpdateMeRequestDto
 import com.dertefter.data.dto.me.UpdateMeResponse
 import com.dertefter.data.dto.me.UpdatePrivacyRequestDto
+import com.dertefter.data.dto.messenger.ChatDto
 import com.dertefter.data.dto.messenger.ChatsResponseDto
 import com.dertefter.data.dto.messenger.FileLinksResponseDto
 import com.dertefter.data.dto.messenger.MessagesResponseDto
@@ -145,6 +146,8 @@ interface RemoteDataSource {
     suspend fun createReport(reportRequestDto: ReportRequestDto): Result<ReportDataDto>
 
     suspend fun getMessengerChats(limit: Int = 100, before: String? = null): Result<ChatsResponseDto>
+
+    suspend fun getMessengerChat(chatId: String): Result<ChatDto>
 
     suspend fun getMessengerMessages(chatId: String, limit: Int = 50, before: String? = null): Result<MessagesResponseDto>
 
