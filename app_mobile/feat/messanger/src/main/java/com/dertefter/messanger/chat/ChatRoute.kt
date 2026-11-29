@@ -11,14 +11,15 @@ fun ChatRoute(
     viewModel: ChatViewModel = metroViewModel()
 ) {
     val uiState by viewModel.getUiState(chatId).collectAsStateWithLifecycle()
+    val chatState by viewModel.getChatState(chatId).collectAsStateWithLifecycle()
     val meUserId by viewModel.meUserId.collectAsStateWithLifecycle()
     val paginator = viewModel.getPaginator(chatId)
 
     ChatScreen(
-        chatId = chatId,
-        uiState = uiState,
+        chatState = chatState,
+        paginatorUiState = uiState,
         paginator = paginator,
         meUserId = meUserId,
-        onEvent = { event -> viewModel.onEvent(event, chatId) }
+        onEvent = viewModel::onEvent
     )
 }

@@ -1,4 +1,4 @@
-package com.dertefter.messanger.presentation
+package com.dertefter.messanger.chat_list
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize

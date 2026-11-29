@@ -2,11 +2,11 @@ package com.dertefter.messanger.chat
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dertefter.data.dto.messenger.ChatDto
 import com.dertefter.data.dto.messenger.MessageDto
 import com.dertefter.data.repository.MeRepository
 import com.dertefter.data.repository.MessangerRepository
-import com.dertefter.design.components.post.AttachmentUiModel
-import com.dertefter.navigation.AttachmentNavigationModel
+import com.dertefter.messanger.toNavigationModel
 import com.dertefter.navigation.Navigator
 import com.dertefter.navigation.Routes
 import com.jamal_aliev.paginator.core.page.PaginatorUiState
@@ -24,14 +24,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-fun AttachmentUiModel.toNavigationModel() = AttachmentNavigationModel(id, type, url, mimeType)
-
 @ViewModelKey
 @ContributesIntoMap(AppScope::class)
 @Inject
 class ChatViewModel(
     private val messangerRepository: MessangerRepository,
-    private val meRepository: MeRepository,
+    meRepository: MeRepository,
     private val navigator: Navigator
 ) : ViewModel() {
 
@@ -44,23 +42,42 @@ class ChatViewModel(
             initialValue = null
         )
 
-    private val paginators = mutableMapOf<String, MutableCursorPaginator<String, MessageDto>>()
-    private val uiStates = mutableMapOf<String, StateFlow<PaginatorUiState<MessageDto>>>()
+    private var currentChatId: String? = null
+    private var paginator: MutableCursorPaginator<String, MessageDto>? = null
+    private var paginatorUiState: StateFlow<PaginatorUiState<MessageDto>>? = null
+    private var chatState: StateFlow<ChatDto?>? = null
 
     fun getPaginator(chatId: String): MutableCursorPaginator<String, MessageDto> {
-        return paginators.getOrPut(chatId) {
-            messangerRepository.getMessagesPaginatorForChat(chatId).also { setupPaginator(it) }
-        }
-    }
-
-    fun getUiState(chatId: String): StateFlow<PaginatorUiState<MessageDto>> {
-        return uiStates.getOrPut(chatId) {
-            getPaginator(chatId).uiState.stateIn(
+        if (currentChatId != chatId || paginator == null) {
+            paginator?.release()
+            currentChatId = chatId
+            val p = messangerRepository.getMessagesPaginatorForChat(chatId).also { setupPaginator(it) }
+            paginator = p
+            paginatorUiState = p.uiState.stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5000),
                 initialValue = PaginatorUiState.Idle
             )
+            chatState = messangerRepository.getChat(chatId).stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = null
+            )
+            viewModelScope.launch {
+                messangerRepository.updateChat(chatId)
+            }
         }
+        return paginator!!
+    }
+
+    fun getUiState(chatId: String): StateFlow<PaginatorUiState<MessageDto>> {
+        getPaginator(chatId)
+        return paginatorUiState!!
+    }
+
+    fun getChatState(chatId: String): StateFlow<ChatDto?> {
+        getPaginator(chatId)
+        return chatState!!
     }
 
     private fun setupPaginator(paginator: MutableCursorPaginator<String, MessageDto>) {
@@ -69,11 +86,16 @@ class ChatViewModel(
         }
     }
 
-    fun onEvent(event: ChatEvent, chatId: String) {
+    fun onEvent(event: ChatEvent) {
         when (event) {
+
+            is ChatEvent.OnOpenUser -> {
+                navigator.navigate(Routes.User(event.userId))
+            }
+
             ChatEvent.OnRefresh -> {
                 viewModelScope.launch {
-                    getPaginator(chatId).refreshAll()
+                    paginator?.refreshAll()
                 }
             }
             ChatEvent.OnNavigateBack -> {
@@ -91,8 +113,10 @@ class ChatViewModel(
     }
 
     override fun onCleared() {
-        paginators.values.forEach { it.release() }
-        paginators.clear()
-        uiStates.clear()
+        paginator?.release()
+        paginator = null
+        paginatorUiState = null
+        chatState = null
     }
 }
+

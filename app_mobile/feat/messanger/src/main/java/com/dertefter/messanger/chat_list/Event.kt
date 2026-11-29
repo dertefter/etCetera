@@ -1,4 +1,4 @@
-package com.dertefter.messanger.presentation
+package com.dertefter.messanger.chat_list
 
 sealed interface Event {
 

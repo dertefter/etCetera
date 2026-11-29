@@ -66,4 +66,5 @@ dependencies {
     api(libs.kotlinx.coroutines.core)
     implementation(libs.material.kolor.core)
     implementation(libs.androidx.runtime.saveable)
+    implementation(libs.activity.compose)
 }

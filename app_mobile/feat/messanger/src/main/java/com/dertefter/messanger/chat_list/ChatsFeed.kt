@@ -1,4 +1,4 @@
-package com.dertefter.messanger.presentation
+package com.dertefter.messanger.chat_list
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -28,7 +28,7 @@ import com.dertefter.data.dto.messenger.ChatDto
 import com.dertefter.design.components.loading.AppLoadingIndicator
 import com.dertefter.design.theme.spacing
 import com.dertefter.messanger.R
-import com.dertefter.messanger.presentation.component.ChatCard
+import com.dertefter.messanger.chat_list.component.ChatCard
 import com.jamal_aliev.paginator.compose.cursor.paginated
 import com.jamal_aliev.paginator.compose.cursor.rememberPaginated
 import com.jamal_aliev.paginator.core.extension.isErrorState

@@ -1,9 +1,8 @@
-package com.dertefter.messanger
+package com.dertefter.messanger.chat_list
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.dertefter.messanger.presentation.ChatListScreen
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @Composable

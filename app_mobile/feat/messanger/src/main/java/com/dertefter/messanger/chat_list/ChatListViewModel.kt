@@ -1,4 +1,4 @@
-package com.dertefter.messanger
+package com.dertefter.messanger.chat_list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -6,7 +6,6 @@ import com.dertefter.data.dto.messenger.ChatDto
 import com.dertefter.data.repository.MessangerRepository
 import com.dertefter.navigation.Navigator
 import com.dertefter.navigation.Routes
-import com.dertefter.messanger.presentation.Event
 import com.jamal_aliev.paginator.core.page.PaginatorUiState
 import com.jamal_aliev.paginator.cursor.MutableCursorPaginator
 import com.jamal_aliev.paginator.cursor.extension.refreshAll
