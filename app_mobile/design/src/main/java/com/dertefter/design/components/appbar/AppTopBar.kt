@@ -1,5 +1,6 @@
 package com.dertefter.design.components.appbar
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -53,17 +54,15 @@ fun AppTopBar(
     supportingContent: @Composable (ColumnScope.() -> Unit) = {},
     colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
     hazeState: HazeState = rememberHazeState(),
+    customOverlapFraction: Float? = null,
 ) {
 
     val appBarBlurred = MaterialTheme.appBarBlurred
     val appBarFaded = MaterialTheme.appBarFaded ?: MaterialTheme.isFold
-    val appBarCollaption = if (appTopBarStyle == AppTopBarStyle.SMALL){
-        scrollBehavior?.state?.overlappedFraction ?: 0f
-    } else {
-        scrollBehavior?.state?.collapsedFraction ?: 0f
-    }
+    val appBarCollaption =
+        customOverlapFraction?.coerceIn(0f,1f) ?: (scrollBehavior?.state?.overlappedFraction ?: 0f)
 
-    val blurEffectAlpha  = scrollBehavior?.state?.overlappedFraction ?: 0f
+    val blurEffectAlpha  = appBarCollaption
 
     val appBarBackgroundColor = if (appBarFaded) {
         colors.containerColor.copy(alpha = 0f)
