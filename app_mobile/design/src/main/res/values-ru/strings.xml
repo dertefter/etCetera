@@ -43,6 +43,8 @@
     <string name="design_date_hours_short">%1$d ч.</string>
     <string name="design_date_days_short">%1$d дн.</string>
     <string name="design_date_weeks_short">%1$d нед.</string>
+    <string name="design_date_today">Сегодня</string>
+    <string name="design_date_yesterday">Вчера</string>
     <string name="design_date_edited">(ред.)</string>
 
 </resources>
