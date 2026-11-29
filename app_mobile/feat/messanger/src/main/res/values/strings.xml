@@ -4,4 +4,6 @@
     <string name="chats_empty_state">No chats yet</string>
     <string name="chats_load_error">Loading error: %1$s</string>
     <string name="chats_append_error">Error loading more chats</string>
+    <string name="download_button_content_desc">Download</string>
+    <string name="attachment_default_filename">File</string>
 </resources>
