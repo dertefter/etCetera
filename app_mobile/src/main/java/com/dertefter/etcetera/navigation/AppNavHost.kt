@@ -33,7 +33,7 @@ import com.dertefter.new_post.NewCommentRoute
 import com.dertefter.new_post.NewPostRoute
 import com.dertefter.new_post.RepostRoute
 import com.dertefter.notifications.NotificationsRoute
-import com.dertefter.messanger.ChatListRoute
+import com.dertefter.messanger.chat_list.ChatListRoute
 import com.dertefter.messanger.chat.ChatRoute
 import com.dertefter.post.PostRoute
 import com.dertefter.report.ReportRoute
