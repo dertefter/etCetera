@@ -1,6 +1,6 @@
 [versions]
 # Build and Plugins
-agp = "9.5.2"
+agp = "9.5.3"
 animation = "1.13.0"
 annotation = "1.11.0"
 annotationExperimental = "1.6.0"
