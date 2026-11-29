@@ -78,9 +78,11 @@ data class ActiveNicknameUiModel(
 
 data class AttachmentUiModel(
     val id: String,
-    val type: String, // "image", "video"
+    val type: String, // "image", "video", "file"
     val url: String?,
-    val mimeType: String? = null
+    val mimeType: String? = null,
+    val filename: String? = null,
+    val sizePlain: Long? = null
 )
 
 data class PinUiModel(
