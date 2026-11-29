@@ -28,6 +28,7 @@ import com.dertefter.data.dto.me.UpdatePrivacyRequestDto
 import com.dertefter.data.dto.new_post.EditPostRequestDto
 import com.dertefter.data.dto.new_post.EditPostResponseDto
 import com.dertefter.data.dto.new_post.NewPostRequestDto
+import com.dertefter.data.dto.messenger.ChatDto
 import com.dertefter.data.dto.messenger.ChatsResponseDto
 import com.dertefter.data.dto.messenger.FileLinksRequestDto
 import com.dertefter.data.dto.messenger.FileLinksResponseDto
@@ -335,6 +336,11 @@ interface ApiService {
         @Query("before") before: String? = null,
         @Query("manual_unread") manualUnread: Int = 1
     ): Response<ChatsResponseDto>
+
+    @GET("api/v1/messenger/chats/{chatId}")
+    suspend fun getMessengerChat(
+        @Path("chatId") chatId: String
+    ): Response<ChatDto>
 
     @GET("api/v1/messenger/chats/{chatId}/messages")
     suspend fun messengerMessages(
