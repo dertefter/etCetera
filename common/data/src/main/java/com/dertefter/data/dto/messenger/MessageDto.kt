@@ -36,7 +36,16 @@ data class MessageAttachmentDto(
     val thumbUrl: String? = null,
     val thumbWidth: Int? = null,
     val thumbHeight: Int? = null
-)
+) {
+    val isImage: Boolean
+        get() = mime?.startsWith("image") == true
+
+    val isVideo: Boolean
+        get() = mime?.startsWith("video") == true
+
+    val isOther: Boolean
+        get() = !isImage && !isVideo
+}
 
 @Serializable
 data class ReadCursorDto(
