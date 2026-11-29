@@ -1,9 +1,6 @@
 package com.dertefter.attachment_viewer.presentation
 
-import android.app.DownloadManager
 import android.content.Context
-import android.os.Environment
-import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -30,8 +27,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import com.dertefter.attachment_viewer.R
+import com.dertefter.data.DownloadManager
 import com.dertefter.design.components.buttons.AppNavigationButton
 import com.dertefter.design.components.post.Attachment
 import com.dertefter.design.components.post.AttachmentUiModel
@@ -144,30 +141,16 @@ fun AttachmentViewerScreen(
 }
 
 private fun downloadAttachment(context: Context, attachment: AttachmentUiModel) {
-    try {
-        val url = attachment.url ?: return
-        val mimeType = attachment.mimeType ?: when (attachment.type) {
-            "video" -> "video/mp4"
-            "image" -> "image/jpeg"
-            else -> "application/octet-stream"
-        }
-        val extension = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType) ?: "bin"
-
-        val request = DownloadManager.Request(url.toUri())
-            .setMimeType(mimeType)
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setDestinationInExternalPublicDir(
-                Environment.DIRECTORY_DOWNLOADS,
-                "etCetera_${System.currentTimeMillis()}.$extension"
-            )
-            .setAllowedOverMetered(true)
-            .setAllowedOverRoaming(true)
-
-        val downloadManager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        downloadManager.enqueue(request)
-    } catch (e: Exception) {
-        val text = context.getString(R.string.attachment_viewer_download_failed)
-        Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
-        e.printStackTrace()
+    val url = attachment.url ?: return
+    val mimeType = attachment.mimeType ?: when (attachment.type) {
+        "video" -> "video/mp4"
+        "image" -> "image/jpeg"
+        else -> "application/octet-stream"
     }
+    val downloadManager = DownloadManager(context)
+    downloadManager.requestDownload(
+        url = url,
+        filename = attachment.filename,
+        mimeType = mimeType
+    )
 }
