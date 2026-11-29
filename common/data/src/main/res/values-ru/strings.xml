@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_channel_name">Загрузки</string>
+    <string name="download_channel_desc">Уведомления о скачивании файлов</string>
+    <string name="download_preparing">Подготовка к скачиванию…</string>
+    <string name="download_progress_format">Загрузка: %1$d%%</string>
+    <string name="download_progress_indeterminate">Загрузка…</string>
+    <string name="download_completed">Загрузка завершена</string>
+    <string name="download_error_server">Ошибка сервера: %1$d</string>
+    <string name="download_error_create_file">Не удалось создать файл для записи</string>
+    <string name="download_error_generic">Ошибка скачивания</string>
+    <string name="download_started">Загрузка началась</string>
+    <string name="download_success_toast">Файл успешно скачан</string>
+    <string name="download_error_toast">Ошибка скачивания</string>
+</resources>

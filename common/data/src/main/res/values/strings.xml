@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_channel_name">Downloads</string>
+    <string name="download_channel_desc">File download notifications</string>
+    <string name="download_preparing">Preparing download…</string>
+    <string name="download_progress_format">Downloading: %1$d%%</string>
+    <string name="download_progress_indeterminate">Downloading…</string>
+    <string name="download_completed">Download completed</string>
+    <string name="download_error_server">Server error: %1$d</string>
+    <string name="download_error_create_file">Failed to create file for writing</string>
+    <string name="download_error_generic">Download error</string>
+    <string name="download_started">Download started</string>
+    <string name="download_success_toast">File downloaded successfully</string>
+    <string name="download_error_toast">Download failed</string>
+</resources>
