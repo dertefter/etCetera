@@ -35,9 +35,15 @@ import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
+
+enum class PrettyDateType {
+    FOR_POST, FOR_CHAT
+}
+
 @Composable
 fun PrettyDate(
     modifier: Modifier = Modifier,
+    type: PrettyDateType = PrettyDateType.FOR_POST,
     createdDate: LocalDateTime?,
     editedDate: LocalDateTime? = null,
     textStyle: TextStyle = MaterialTheme.typography.labelLargeEmphasized,
@@ -57,8 +63,8 @@ fun PrettyDate(
         }
     }
 
-    val display = remember(date, now) {
-        getPrettyDateDisplay(date, now)
+    val display = remember(date, now, type) {
+        getPrettyDateDisplay(date, now, type)
     }
 
     val dateText = when (display) {
@@ -67,6 +73,8 @@ fun PrettyDate(
         is DateDisplay.Hours -> stringResource(R.string.design_date_hours_short, display.value)
         is DateDisplay.Days -> stringResource(R.string.design_date_days_short, display.value)
         is DateDisplay.Weeks -> stringResource(R.string.design_date_weeks_short, display.value)
+        is DateDisplay.Today -> stringResource(R.string.design_date_today)
+        is DateDisplay.Yesterday -> stringResource(R.string.design_date_yesterday)
         is DateDisplay.Full -> display.text
     }
 
@@ -105,10 +113,29 @@ private sealed class DateDisplay {
     data class Hours(val value: Long) : DateDisplay()
     data class Days(val value: Long) : DateDisplay()
     data class Weeks(val value: Long) : DateDisplay()
+    object Today : DateDisplay()
+    object Yesterday : DateDisplay()
     data class Full(val text: String) : DateDisplay()
 }
 
-private fun getPrettyDateDisplay(date: LocalDateTime, now: LocalDateTime): DateDisplay {
+private fun getPrettyDateDisplay(date: LocalDateTime, now: LocalDateTime, type: PrettyDateType): DateDisplay {
+    if (type == PrettyDateType.FOR_CHAT) {
+        val dateOnly = date.toLocalDate()
+        val nowOnly = now.toLocalDate()
+        return when {
+            dateOnly == nowOnly -> DateDisplay.Today
+            dateOnly == nowOnly.minusDays(1) -> DateDisplay.Yesterday
+            dateOnly.year == nowOnly.year -> {
+                val formatter = DateTimeFormatter.ofPattern("d MMMM", Locale.getDefault())
+                DateDisplay.Full(date.format(formatter))
+            }
+            else -> {
+                val formatter = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.getDefault())
+                DateDisplay.Full(date.format(formatter))
+            }
+        }
+    }
+
     val duration = Duration.between(date, now)
     val seconds = duration.seconds
 
