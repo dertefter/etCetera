@@ -1,7 +1,7 @@
 [versions]
 # Build and Plugins
 agp = "9.5.3"
-animation = "1.13.0"
+animation = "1.13.1"
 annotation = "1.11.0"
 annotationExperimental = "1.6.0"
 annotations = "26.1.0"
@@ -9,14 +9,14 @@ coilGif = "3.6.3"
 composefadingedges = "1.0.4"
 composeWebview = "1.9.1"
 core = "1.7.0"
-foundation = "1.13.0"
+foundation = "1.13.1"
 glanceVersion = "1.2.0"
 graphicsShapes = "1.1.0"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinxCoroutinesCore = "1.11.0"
 kotlinxSerializationCore = "1.13.0"
 ksp = "2.3.12"
-litertlmAndroid = "0.20.0"
+litertlmAndroid = "0.20.1"
 lottie = "6.7.1"
 lottieCompose = "6.7.1"
 materialKolorCore = "6.1.0"
@@ -32,29 +32,29 @@ coreSplashscreen = "1.2.0"
 datastoreCore = "1.3.0"
 datastorePreferences = "1.3.0"
 lifecycleRuntimeKtx = "2.11.1"
-paginator = "10.3.1"
+paginator = "10.4.0"
 palette = "1.1.0"
 
 # Jetpack Compose
 activityCompose = "1.13.0"
-composeBomAlpha = "2026.11.01"
+composeBomAlpha = "2026.12.00"
 navigation3 = "1.2.2"
 
 # UI Libraries
 coilCompose = "3.6.3"
 composemediaplayer = "0.11.4"
-haze = "2.1.0"
+haze = "2.2.0"
 parser = "0.10.0"
 roomCommon = "2.8.5"
-runtime = "1.13.0"
-runtimeAnnotation = "1.13.0"
+runtime = "1.13.1"
+runtimeAnnotation = "1.13.1"
 sqlite = "2.7.1"
 transition = "1.7.2"
-uiUnit = "1.13.0"
-uiUtil = "1.13.0"
+uiUnit = "1.13.1"
+uiUtil = "1.13.1"
 zoomable = "2.16.0"
-animationGraphics = "1.13.0"
-uiTextGoogleFonts = "1.13.0"
+animationGraphics = "1.13.1"
+uiTextGoogleFonts = "1.13.1"
 
 # Wear OS
 composeWear = "1.7.2"
@@ -63,7 +63,7 @@ wearRemoteInteractions = "1.2.0"
 workRuntimeKtx = "2.12.0"
 
 # Dependency Injection
-metro = "1.6.0"
+metro = "1.6.1"
 
 # Networking and Serialization
 kotlinxSerializationJson = "1.13.0"
@@ -81,7 +81,7 @@ glance = "1.2.0"
 
 # Testing
 kotlinxCoroutines = "1.11.0"
-mockk = "1.14.12"
+mockk = "1.14.13"
 
 # Licenses
 droibitOssLicenses = "0.10.0"
@@ -212,7 +212,7 @@ androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidge
 androidx-glance-preview = { group = "androidx.glance", name = "glance-preview", version.ref = "glance" }
 
 # Testing
-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest", version = "1.13.0" }
+compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest", version = "1.13.1" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 
