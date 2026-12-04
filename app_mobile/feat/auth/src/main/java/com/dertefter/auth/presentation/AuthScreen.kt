@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -74,9 +75,25 @@ fun AuthScreen(onEvent: (Event) -> Unit, uiState: UiState) {
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
+    val loginState = rememberTextFieldState(initialText = uiState.login)
     val passwordState = rememberTextFieldState(initialText = uiState.password)
 
     val hazeState = rememberHazeState()
+
+    LaunchedEffect(loginState) {
+        snapshotFlow { loginState.text.toString() }
+            .collect { newLogin ->
+                if (newLogin != uiState.login) {
+                    onEvent(Event.OnLoginChanged(newLogin))
+                }
+            }
+    }
+
+    LaunchedEffect(uiState.login) {
+        if (loginState.text.toString() != uiState.login) {
+            loginState.setTextAndPlaceCursorAtEnd(uiState.login)
+        }
+    }
 
     LaunchedEffect(passwordState) {
         snapshotFlow { passwordState.text.toString() }
@@ -148,15 +165,14 @@ fun AuthScreen(onEvent: (Event) -> Unit, uiState: UiState) {
             {
 
                 OutlinedTextField(
-                    value = uiState.login,
-                    onValueChange = { onEvent(Event.OnLoginChanged(it)) },
+                    state = loginState,
                     label = { Text(stringResource(R.string.auth_login_hint)) },
                     modifier = Modifier
                         .semantics {
                             contentType = ContentType.Username
                         }
                         .fillMaxWidth(),
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     enabled = !uiState.isLoading,
                     isError = !uiState.isLoginValid,
                     supportingText = {
