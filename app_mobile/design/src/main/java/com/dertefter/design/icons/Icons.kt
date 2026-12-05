@@ -8,6 +8,14 @@ import com.dertefter.design.R
 @Suppress("unused")
 object Icons {
 
+    val Schedule: ImageVector
+        @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_schedule)
+
+    val DoneAll: ImageVector
+        @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_done_all)
+
+    val SendFilled: ImageVector
+        @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_send_filled)
     val TrendingUp: ImageVector
         @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_trending_up)
     val NetworkIntelligenceFilled: ImageVector
