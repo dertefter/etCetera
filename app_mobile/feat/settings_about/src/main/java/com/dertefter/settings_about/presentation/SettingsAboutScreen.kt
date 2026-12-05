@@ -257,25 +257,25 @@ fun SettingsAboutScreen(
                         horizontal = MaterialTheme.spacing.defaultScreenPadding
                     )
                 ) {
-                    items(chipItems){ chip ->
-                        val containerColor = chip.color.harmonize(
+                    items(chipItems){ (val title, val icon, val color, val action) ->
+                        val containerColor = color.harmonize(
                             MaterialTheme.colorScheme.primaryContainer,
                             matchSaturation = true
                         )
-                        val labelColor = chip.color.harmonize(
+                        val labelColor = color.harmonize(
                             MaterialTheme.colorScheme.onPrimaryContainer,
                             matchSaturation = true
                         )
 
-                        val iconColor = chip.color.harmonize(
+                        val iconColor = color.harmonize(
                             MaterialTheme.colorScheme.primary,
                             matchSaturation = true
                         )
 
                         SuggestionChip(
-                            onClick = chip.action,
+                            onClick = action,
                             border = null,
-                            label = { Text(chip.title) },
+                            label = { Text(title) },
                             colors = SuggestionChipDefaults.suggestionChipColors(
                                 containerColor = containerColor,
                                 iconContentColor = iconColor,
@@ -283,7 +283,7 @@ fun SettingsAboutScreen(
                             ),
                             icon = {
                                 Icon(
-                                    imageVector = chip.icon,
+                                    imageVector = icon,
                                     modifier = Modifier.size(
                                         SuggestionChipDefaults.IconSize
                                     ),
@@ -304,7 +304,7 @@ fun SettingsAboutScreen(
                         horizontal = MaterialTheme.spacing.defaultScreenPadding
                     )
                 ) {
-                    for ((title, _, action) in itdItems){
+                    for ((title, subtitle, action) in itdItems){
                         item(
                             onClick = action
                         ) {

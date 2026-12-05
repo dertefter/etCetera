@@ -70,7 +70,7 @@ class FeedViewModel(
     fun getPaginator(tab: FeedTab) = paginators[tab]!!
 
     val uiStates: Map<FeedTab, StateFlow<PaginatorUiState<PostDto>>> =
-        paginators.mapValues { (_, paginator) ->
+        paginators.mapValues { [_, paginator] ->
             paginator.uiState.stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5000),

@@ -1,3 +1,5 @@
+@file:Suppress("LocalVariableName", "LocalVariableName")
+
 package com.dertefter.banner_edit.engine
 
 import kotlin.math.cbrt

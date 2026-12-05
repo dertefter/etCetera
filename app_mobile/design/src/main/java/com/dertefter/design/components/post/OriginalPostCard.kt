@@ -124,7 +124,7 @@ fun OriginalPostCard(
                     )
                     Crossfade(
                         targetState = MaterialTheme.postSwapDateAndUsername to MaterialTheme.postShowUsername
-                    ) { (swap, show) ->
+                    ) { [swap, show] ->
                         if (!swap && show) {
                             Text(
                                 text = "@${originalPost.author.username}",
@@ -146,7 +146,7 @@ fun OriginalPostCard(
 
                 Crossfade(
                     targetState = MaterialTheme.postSwapDateAndUsername to MaterialTheme.postShowUsername
-                ) { (swap, show) ->
+                ) { [swap, show] ->
                     if (swap && show) {
                         Text(
                             text = "@${originalPost.author.username}",

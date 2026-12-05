@@ -165,7 +165,7 @@ fun CommentCard(
                             )
                             Crossfade(
                                 targetState = MaterialTheme.postSwapDateAndUsername to MaterialTheme.postShowUsername
-                            ) { (swap, show) ->
+                            ) { [swap, show] ->
                                 if (!swap && show) {
                                     Text(
                                         text = "@${comment.author.username}",
@@ -189,7 +189,7 @@ fun CommentCard(
 
                         Crossfade(
                             targetState = MaterialTheme.postSwapDateAndUsername to MaterialTheme.postShowUsername
-                        ) { (swap, show) ->
+                        ) { [swap, show] ->
                             if (swap && show) {
                                 Text(
                                     text = "@${comment.author.username}",

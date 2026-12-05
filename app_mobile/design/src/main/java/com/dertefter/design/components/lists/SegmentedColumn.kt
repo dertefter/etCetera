@@ -143,7 +143,7 @@ private fun SegmentedColumnImpl(
             )
         }
 
-        scope.listItems.forEachIndexed { index, (itemOnClick, itemContent, perItemPadding) ->
+        scope.listItems.forEachIndexed { index, [itemOnClick, itemContent, perItemPadding] ->
             SegmentedContentItem(
                 onClick = itemOnClick,
                 index = index,

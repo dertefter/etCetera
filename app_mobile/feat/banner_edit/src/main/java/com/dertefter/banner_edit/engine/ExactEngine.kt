@@ -47,7 +47,7 @@ fun exact(cols: Int, rows: Int, label: IntArray, palette: List<String>, white: I
     fun tipsOut(tour: List<Int>, l: Int): List<Int> {
         if (tour.size == 1) {
             val s = tour[0]
-            for ((a, b) in listOf(1 to -1, cols to -cols)) {
+            for ([a, b] in listOf(1 to -1, cols to -cols)) {
                 val u = later(s, a, l)
                 val v = later(s, b, l)
                 if (u >= 0 && v >= 0) return listOf(u, s, v)

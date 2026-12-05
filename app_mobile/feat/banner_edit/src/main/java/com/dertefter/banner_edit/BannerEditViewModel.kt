@@ -53,7 +53,7 @@ class BannerEditViewModel(
         combine(_importStage, _importProgress) { stage, progress -> stage to progress },
         combine(_importedStrokes, _importMode) { imported, mode -> imported to mode },
         combine(_importFailed, _pendingCropUri) { failed, cropUri -> failed to cropUri },
-    ) { uploadingStatus, id, (stage, progress), (imported, mode), (failed, cropUri) ->
+    ) { uploadingStatus, id, [stage, progress], [imported, mode], [failed, cropUri] ->
         UiState(uploadingStatus, id, stage, progress, imported, failed, mode, cropUri)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiState())
 

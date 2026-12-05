@@ -54,7 +54,7 @@ fun SchedulePostDialog(
     onDismiss: () -> Unit,
     onConfirm: (Long) -> Unit,
 ) {
-    val (initialHour, initialMinute) = remember {
+    val [initialHour, initialMinute] = remember {
         val soon = Calendar.getInstance().apply { add(Calendar.MINUTE, 10) }
         soon.get(Calendar.HOUR_OF_DAY) to ((soon.get(Calendar.MINUTE) / 5) * 5)
     }

@@ -165,7 +165,7 @@ fun PostCard(
                     )
                     Crossfade(
                         targetState = MaterialTheme.postSwapDateAndUsername to MaterialTheme.postShowUsername
-                    ) { (swap, show) ->
+                    ) { [swap, show] ->
                         if (!swap && show) {
                             Text(
                                 modifier = Modifier
@@ -189,7 +189,7 @@ fun PostCard(
 
                 Crossfade(
                     targetState = MaterialTheme.postSwapDateAndUsername to MaterialTheme.postShowUsername
-                ) { (swap, show) ->
+                ) { [swap, show] ->
                     if (swap && show) {
                         Text(
                             modifier = Modifier

@@ -51,7 +51,7 @@ class SettingsAccountViewModel(
             Triple(displayName, username, bio)
         }
     ) { currentLogin, me, pins,  isLoading, inputs ->
-        val (displayName, username, bio) = inputs
+        val [displayName, username, bio] = inputs
         val canSave = !isLoading && me != null && (
                 displayName != me.displayName ||
                         username != me.username ||

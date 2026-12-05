@@ -584,7 +584,7 @@ private fun chainSegments(ctx: LayersCtx, segs: List<Seg>, rr: Double, bw: Int):
             var t = 0
             var tries = 0
             while (t < cand.size && tries < 8) {
-                val (_, id, rev) = cand[t]
+                val [_, id, rev] = cand[t]
                 t++
                 if (used[id] != 0.toByte()) continue
                 tries++
@@ -670,12 +670,12 @@ private fun extendTips(ctx: LayersCtx, pts: List<Pt>): List<Pt> {
     if (pts.size == 1) {
         val x = pts[0].x.toInt()
         val y = pts[0].y.toInt()
-        for ((ax, ay) in listOf(1 to 0, 0 to 1)) {
+        for ([ax, ay] in listOf(1 to 0, 0 to 1)) {
             if (ok(x + ax, y + ay, x, y) && ok(x - ax, y - ay, x, y)) {
                 return listOf(Pt((x + ax).toDouble(), (y + ay).toDouble()), Pt(x.toDouble(), y.toDouble()), Pt((x - ax).toDouble(), (y - ay).toDouble()))
             }
         }
-        for ((ax, ay) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) {
+        for ([ax, ay] in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) {
             if (ok(x + ax, y + ay, x, y)) return listOf(Pt((x + ax).toDouble(), (y + ay).toDouble()), Pt(x.toDouble(), y.toDouble()))
         }
         return pts

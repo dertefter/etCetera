@@ -67,7 +67,7 @@ fun Feed(
         snapshotFlow {
             val layoutInfo = listState.layoutInfo
             layoutInfo.visibleItems.lastOrNull()?.index to layoutInfo.totalItemsCount
-        }.collect { (lastIndex, totalItemsCount) ->
+        }.collect { [lastIndex, totalItemsCount] ->
             val state = currentUiState
             if (lastIndex != null && state is PaginatorUiState.Content && totalItemsCount > 2) {
                 if (lastIndex >= totalItemsCount - 2) {

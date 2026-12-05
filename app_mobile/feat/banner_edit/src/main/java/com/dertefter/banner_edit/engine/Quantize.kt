@@ -20,7 +20,7 @@ private fun vividColor(lSum: Double, aSum: Double, bSum: Double, cSum: Double, n
     val b = bSum / n
     val c = hypot(a, b)
     val k = if (c > 1e-6) cSum / n / c else 1.0
-    val (r, g, bl) = fromOklab(lSum / n, a * k, b * k)
+    val [r, g, bl] = fromOklab(lSum / n, a * k, b * k)
     return toHex(r, g, bl)
 }
 
@@ -313,7 +313,7 @@ fun cohere(img: Rgba, q: Quantized, lambda: Double, mode: PaletteMode = PaletteM
     var palette = q.palette
     fun setPal() {
         palette.forEachIndexed { i, h ->
-            val (r, g, b) = fromHex(h)
+            val [r, g, b] = fromHex(h)
             val p = oklabF(r.toDouble(), g.toDouble(), b.toDouble())
             pal[i * 3] = p[0].toFloat()
             pal[i * 3 + 1] = p[1].toFloat()

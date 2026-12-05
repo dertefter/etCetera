@@ -11,6 +11,8 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,6 +42,9 @@ class OssViewModel(
                     .sortedBy { it.library }
                 _uiState.value = UiState.Success(licenses)
             } catch (e: Exception) {
+                if (e is CancellationException) {
+                    ensureActive()
+                }
                 _uiState.value = UiState.Error(e.message ?: "Failed to load licenses")
             }
         }

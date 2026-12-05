@@ -60,7 +60,7 @@ fun AttachmentsStack(
                 horizontalArrangement = Arrangement.spacedBy(1.dp)
             ){
                 if (hasMore && colIndex == maxColumns - 1){
-                    val (originalIndex, attachment) = column.first()
+                    val [originalIndex, attachment] = column.first()
                     Attachment(
                         modifier = Modifier
                             .weight(1f),
@@ -87,7 +87,7 @@ fun AttachmentsStack(
 
 
                 } else {
-                    column.forEach { (originalIndex, attachment) ->
+                    column.forEach { [originalIndex, attachment] ->
                         Attachment(
                             modifier = Modifier
                                 .weight(1f),

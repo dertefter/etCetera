@@ -17,10 +17,12 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.dertefter.common.data.R
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -113,6 +115,9 @@ class DownloadService : Service() {
                     Toast.makeText(applicationContext, getString(R.string.download_success_toast), Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
+                if (e is CancellationException) {
+                    ensureActive()
+                }
                 e.printStackTrace()
                 val fallbackError = getString(R.string.download_error_generic)
                 detachForegroundAndStop()
@@ -235,10 +240,10 @@ class DownloadService : Service() {
             notificationManager.notify(notificationId, builder.build())
         }
 
-        val downloadOutput = createDownloadOutputStream(fileName, mimeType)
+        (val outputStream, val uri) = createDownloadOutputStream(fileName, mimeType)
             ?: throw IOException(getString(R.string.download_error_create_file))
 
-        downloadOutput.outputStream.use { output ->
+        outputStream.use { output ->
             inputStream.use { input ->
                 val buffer = ByteArray(8192)
                 var bytesRead: Int
@@ -259,7 +264,7 @@ class DownloadService : Service() {
             }
         }
 
-        return downloadOutput.uri
+        return uri
     }
 
     private fun createDownloadOutputStream(

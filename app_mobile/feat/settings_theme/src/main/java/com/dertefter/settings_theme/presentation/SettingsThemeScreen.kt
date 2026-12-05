@@ -62,7 +62,7 @@ fun SettingsThemeScreen(
     val isBlurSupported = MaterialTheme.isBlurSupported
 
     // Цвет гармонизации аватаров и цвет текста поверх него
-    val (harmonizationColor, onHarmonizationColor) = uiState.emojiAvatarHarmonizeColor.getColors()
+    val [harmonizationColor, onHarmonizationColor] = uiState.emojiAvatarHarmonizeColor.getColors()
 
     // Набор эмодзи для превью аватаров
     val previewEmojiList = listOf("💙", "🦎", "🎁", "⚙️", "🥲", "🍃", "👽", "🦐")
@@ -194,7 +194,7 @@ fun SettingsThemeScreen(
                                     shape = MaterialTheme.shapes.largeIncreased,
                                 ) {
                                     EmojiAvatarHarmonizationColor.entries.forEach { color ->
-                                        val (itemBackgroundColor, itemContentColor) = color.getColors()
+                                        val [itemBackgroundColor, itemContentColor] = color.getColors()
                                         DropdownMenuItem(
                                             text = { Text(color.getDisplayName()) },
                                             onClick = {
@@ -397,7 +397,7 @@ fun SettingsThemeScreen(
                                         true to stringResource(R.string.settings_theme_app_bar_background_fade),
                                         false to stringResource(R.string.settings_theme_app_bar_background_solid)
                                     )
-                                    options.forEach { (value, label) ->
+                                    options.forEach { [value, label] ->
                                         DropdownMenuItem(
                                             text = { Text(label) },
                                             onClick = {

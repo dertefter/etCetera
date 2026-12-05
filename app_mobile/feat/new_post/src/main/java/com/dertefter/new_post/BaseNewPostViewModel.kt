@@ -27,6 +27,7 @@ import com.dertefter.new_post.presentation.UiState
 import com.dertefter.new_post.presentation.Upload
 import com.dertefter.new_post.presentation.UploadStatus
 import com.dertefter.new_post.worker.ScheduledPostWorker
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -424,6 +425,7 @@ abstract class BaseNewPostViewModel(
                     }
                 }
             } catch (_: Exception) {
+                ensureActive()
                 _uploads.update { uploads ->
                     uploads.map { if (it.uri == upload.uri) it.copy(uploadStatus = UploadStatus.ERROR) else it }
                 }

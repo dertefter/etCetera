@@ -138,7 +138,7 @@ fun NotificationFilters(
             .padding(horizontal = horizontalExtraSpace),
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
     ) {
-        filters.forEach { (type, labelRes) ->
+        filters.forEach { [type, labelRes] ->
 
             val isSelected = selectedFilter == type
 
