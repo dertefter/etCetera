@@ -27,7 +27,13 @@ import com.dertefter.data.dto.me.UpdatePrivacyRequestDto
 import com.dertefter.data.dto.messenger.ChatDto
 import com.dertefter.data.dto.messenger.ChatsResponseDto
 import com.dertefter.data.dto.messenger.FileLinksResponseDto
+import com.dertefter.data.dto.messenger.MediaUploadFinalizeRequestDto
+import com.dertefter.data.dto.messenger.MediaUploadFinalizeResponseDto
+import com.dertefter.data.dto.messenger.MediaUploadInitRequestDto
+import com.dertefter.data.dto.messenger.MediaUploadInitResponseDto
 import com.dertefter.data.dto.messenger.MessagesResponseDto
+import com.dertefter.data.dto.messenger.SendMessageRequestDto
+import com.dertefter.data.dto.messenger.SendMessageResponseDto
 import com.dertefter.data.dto.new_post.EditPostRequestDto
 import com.dertefter.data.dto.new_post.EditPostResponseDto
 import com.dertefter.data.dto.new_post.NewPostRequestDto
@@ -152,5 +158,13 @@ interface RemoteDataSource {
     suspend fun getMessengerMessages(chatId: String, limit: Int = 50, before: String? = null): Result<MessagesResponseDto>
 
     suspend fun getFileLinks(chatId: String, fileIds: List<String>): Result<FileLinksResponseDto>
+
+    suspend fun sendMessage(chatId: String, sendMessageRequestDto: SendMessageRequestDto): Result<SendMessageResponseDto>
+
+    suspend fun initMediaUpload(request: MediaUploadInitRequestDto): Result<MediaUploadInitResponseDto>
+
+    suspend fun uploadMediaPart(uploadId: String, partIndex: Int, bytes: ByteArray): Result<Unit>
+
+    suspend fun finalizeMediaUpload(uploadId: String, request: MediaUploadFinalizeRequestDto): Result<MediaUploadFinalizeResponseDto>
 
 }

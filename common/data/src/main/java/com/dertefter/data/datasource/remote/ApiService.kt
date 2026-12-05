@@ -32,7 +32,13 @@ import com.dertefter.data.dto.messenger.ChatDto
 import com.dertefter.data.dto.messenger.ChatsResponseDto
 import com.dertefter.data.dto.messenger.FileLinksRequestDto
 import com.dertefter.data.dto.messenger.FileLinksResponseDto
+import com.dertefter.data.dto.messenger.MediaUploadFinalizeRequestDto
+import com.dertefter.data.dto.messenger.MediaUploadFinalizeResponseDto
+import com.dertefter.data.dto.messenger.MediaUploadInitRequestDto
+import com.dertefter.data.dto.messenger.MediaUploadInitResponseDto
 import com.dertefter.data.dto.messenger.MessagesResponseDto
+import com.dertefter.data.dto.messenger.SendMessageRequestDto
+import com.dertefter.data.dto.messenger.SendMessageResponseDto
 import com.dertefter.data.dto.notifications.NotificationCountDto
 import com.dertefter.data.dto.notifications.NotificationsResponseDto
 import com.dertefter.data.dto.poll.PollVoteResponseDto
@@ -46,6 +52,7 @@ import com.dertefter.data.dto.user.BlockResponseDto
 import com.dertefter.data.dto.user.FollowResponseDto
 import com.dertefter.data.dto.user.UserDto
 import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -354,5 +361,29 @@ interface ApiService {
         @Path("chatId") chatId: String,
         @Body body: FileLinksRequestDto
     ): Response<FileLinksResponseDto>
+
+    @POST("api/v1/messenger/chats/{chatId}/messages")
+    suspend fun sendMessage(
+        @Path("chatId") chatId: String,
+        @Body body: SendMessageRequestDto
+    ): Response<SendMessageResponseDto>
+
+    @POST("api/v1/messenger/media/upload/init")
+    suspend fun initMediaUpload(
+        @Body body: MediaUploadInitRequestDto
+    ): Response<MediaUploadInitResponseDto>
+
+    @PUT("api/v1/messenger/media/upload/{uploadId}/part/{partIndex}")
+    suspend fun uploadMediaPart(
+        @Path("uploadId") uploadId: String,
+        @Path("partIndex") partIndex: Int,
+        @Body body: RequestBody
+    ): Response<Unit>
+
+    @POST("api/v1/messenger/media/upload/{uploadId}/finalize")
+    suspend fun finalizeMediaUpload(
+        @Path("uploadId") uploadId: String,
+        @Body body: MediaUploadFinalizeRequestDto
+    ): Response<MediaUploadFinalizeResponseDto>
 
 }

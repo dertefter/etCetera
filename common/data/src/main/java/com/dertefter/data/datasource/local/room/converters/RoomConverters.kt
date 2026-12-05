@@ -14,6 +14,8 @@ import com.dertefter.data.dto.notifications.ActorDto
 import com.dertefter.data.dto.user.LastSeenDto
 import com.dertefter.data.dto.user.SubscriptionDto
 import com.dertefter.data.dto.user.VisibilityDto
+import com.dertefter.data.dto.messenger.DeliveryStatus
+import com.dertefter.data.dto.messenger.MessageAttachmentDto
 import kotlinx.serialization.json.Json
 
 class RoomConverters {
@@ -166,6 +168,34 @@ class RoomConverters {
     @TypeConverter
     fun toStringList(string: String): List<String> {
         return json.decodeFromString(string)
+    }
+
+    @TypeConverter
+    fun fromMessageAttachmentList(attachments: List<MessageAttachmentDto>): String {
+        return json.encodeToString(attachments)
+    }
+
+    @TypeConverter
+    fun toMessageAttachmentList(attachmentsString: String): List<MessageAttachmentDto> {
+        return try {
+            json.decodeFromString(attachmentsString)
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    @TypeConverter
+    fun fromDeliveryStatus(status: DeliveryStatus): String {
+        return json.encodeToString(status)
+    }
+
+    @TypeConverter
+    fun toDeliveryStatus(statusString: String): DeliveryStatus {
+        return try {
+            json.decodeFromString(statusString)
+        } catch (_: Exception) {
+            DeliveryStatus.Sent
+        }
     }
 
 }

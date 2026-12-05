@@ -31,6 +31,7 @@ import com.dertefter.data.dto.feed.asAuthorDto
 import com.dertefter.data.dto.followers.FollowerUserDto
 import com.dertefter.data.dto.me.Me
 import com.dertefter.data.dto.me.Privacy
+import com.dertefter.data.dto.messenger.MessageDto
 import com.dertefter.data.dto.notifications.NotificationDto
 import com.dertefter.data.dto.search.SearchHashtagDto
 import com.dertefter.data.dto.search.TopClanDto
@@ -492,5 +493,25 @@ class LocalDataSourceImpl(
         getDatabase(login).postDraftDao().getPostDraft(key)
     }.map { entity ->
         entity?.asExternalModel() ?: DraftDto()
+    }
+
+    override suspend fun saveMessages(type: PageType, tab: String, self: String, messages: List<MessageDto>, chatId: String) {
+        val database = db()
+        val entities = messages.map { it.asEntity(chatId) }
+        database.messageDao().savePageWithMessages(type, tab, self, entities)
+    }
+
+    override suspend fun getMessagesForPage(type: PageType, tab: String, self: String): List<MessageDto> {
+        val database = db()
+        return database.messageDao().getMessagesForPage(type, tab, self).map { it.asExternalModel() }
+    }
+
+    override suspend fun saveMessage(message: MessageDto, chatId: String) {
+        val database = db()
+        database.messageDao().upsertMessages(listOf(message.asEntity(chatId)))
+    }
+
+    override suspend fun deleteMessage(messageId: String) {
+        db().messageDao().deleteMessage(messageId)
     }
 }

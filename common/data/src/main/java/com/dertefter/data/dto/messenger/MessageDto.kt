@@ -17,7 +17,8 @@ data class MessageDto(
     @SerialName("edited_at") val editedAt: String? = null,
     @SerialName("is_deleted") val isDeleted: Boolean = false,
     @SerialName("created_at") val createdAt: String? = null,
-    @SerialName("reaction_version") val reactionVersion: String? = null
+    @SerialName("reaction_version") val reactionVersion: String? = null,
+    val deliveryStatus: DeliveryStatus = DeliveryStatus.Sent
 )
 
 @Serializable

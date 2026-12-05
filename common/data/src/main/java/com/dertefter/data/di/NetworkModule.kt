@@ -149,21 +149,23 @@ object NetworkModule {
                 val request = chain.request()
                 val response = chain.proceed(request)
 
-                val bodyString = response.peekBody(1024 * 1024).string()
-                try {
-                    val jsonObject = json.parseToJsonElement(bodyString).jsonObject
-                    val errorCode = jsonObject["error"]?.jsonObject?.get("code")?.jsonPrimitive?.contentOrNull
-                    if (errorCode == "SESSION_NOT_FOUND" || errorCode == "SESSION_REVOKED") {
-                        val login = request.tag(String::class.java) ?: runBlocking { localDataSource.currentLogin.first() }
-                        login?.let { l ->
-                            runBlocking {
-                                localDataSource.switchToLogin(null)
-                                tokenManager.deleteAccessTokenForLogin(l)
-                                tokenManager.deleteRefreshTokenForLogin(l)
+                if (response.code != 101 && response.header("Upgrade")?.equals("websocket", ignoreCase = true) != true) {
+                    try {
+                        val bodyString = response.peekBody(1024 * 1024).string()
+                        val jsonObject = json.parseToJsonElement(bodyString).jsonObject
+                        val errorCode = jsonObject["error"]?.jsonObject?.get("code")?.jsonPrimitive?.contentOrNull
+                        if (errorCode == "SESSION_NOT_FOUND" || errorCode == "SESSION_REVOKED") {
+                            val login = request.tag(String::class.java) ?: runBlocking { localDataSource.currentLogin.first() }
+                            login?.let { l ->
+                                runBlocking {
+                                    localDataSource.switchToLogin(null)
+                                    tokenManager.deleteAccessTokenForLogin(l)
+                                    tokenManager.deleteRefreshTokenForLogin(l)
+                                }
                             }
                         }
-                    }
-                } catch (_: Exception) {}
+                    } catch (_: Exception) {}
+                }
                 response
             }
             .addInterceptor { chain ->
@@ -260,7 +262,15 @@ object NetworkModule {
                 val request = chain.request()
                 val response = chain.proceed(request)
 
-                val bodyString = response.peekBody(1024 * 1024).string()
+                if (response.code == 101 || response.header("Upgrade")?.equals("websocket", ignoreCase = true) == true) {
+                    return@addInterceptor response
+                }
+
+                val bodyString = try {
+                    response.peekBody(1024 * 1024).string()
+                } catch (_: Exception) {
+                    ""
+                }
                 try {
                     val jsonObject = json.parseToJsonElement(bodyString).jsonObject
                     val errorCode = jsonObject["error"]?.jsonObject?.get("code")?.jsonPrimitive?.contentOrNull

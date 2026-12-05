@@ -207,7 +207,6 @@ fun PhoneUI(
                     .onSizeChanged { size ->
                         navBarHeightPx = size.height
                     }
-                    .padding(top = MaterialTheme.spacing.small)
                     .padding(
                         horizontal = navSpacingHorizontal.coerceAtLeast(0.dp),
                     )

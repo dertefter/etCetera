@@ -269,6 +269,7 @@ fun MainScreen(
     val hideNav =
         activeBackStack.lastOrNull() is Routes.AttachmentsViewer
                 || activeBackStack.lastOrNull() is Routes.Auth
+                || activeBackStack.lastOrNull() is Routes.Chat
                 || activeBackStack == onBoardingBackStack
 
     LaunchedEffect(errorMessage) {

@@ -10,9 +10,10 @@ fun ChatRoute(
     chatId: String,
     viewModel: ChatViewModel = metroViewModel()
 ) {
-    val uiState by viewModel.getUiState(chatId).collectAsStateWithLifecycle()
+    val uiState by viewModel.getCombinedUiState(chatId).collectAsStateWithLifecycle()
     val chatState by viewModel.getChatState(chatId).collectAsStateWithLifecycle()
     val meUserId by viewModel.meUserId.collectAsStateWithLifecycle()
+    val attachedFiles by viewModel.attachedFiles.collectAsStateWithLifecycle()
     val paginator = viewModel.getPaginator(chatId)
 
     ChatScreen(
@@ -20,6 +21,7 @@ fun ChatRoute(
         paginatorUiState = uiState,
         paginator = paginator,
         meUserId = meUserId,
+        attachedFiles = attachedFiles,
         onEvent = viewModel::onEvent
     )
 }

@@ -29,7 +29,13 @@ import com.dertefter.data.dto.messenger.ChatDto
 import com.dertefter.data.dto.messenger.ChatsResponseDto
 import com.dertefter.data.dto.messenger.FileLinksRequestDto
 import com.dertefter.data.dto.messenger.FileLinksResponseDto
+import com.dertefter.data.dto.messenger.MediaUploadFinalizeRequestDto
+import com.dertefter.data.dto.messenger.MediaUploadFinalizeResponseDto
+import com.dertefter.data.dto.messenger.MediaUploadInitRequestDto
+import com.dertefter.data.dto.messenger.MediaUploadInitResponseDto
 import com.dertefter.data.dto.messenger.MessagesResponseDto
+import com.dertefter.data.dto.messenger.SendMessageRequestDto
+import com.dertefter.data.dto.messenger.SendMessageResponseDto
 import com.dertefter.data.dto.new_post.EditPostRequestDto
 import com.dertefter.data.dto.new_post.EditPostResponseDto
 import com.dertefter.data.dto.new_post.NewPostRequestDto
@@ -48,6 +54,7 @@ import dev.zacsweers.metro.Inject
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.Response
 import java.io.File
 
@@ -433,6 +440,31 @@ class RemoteDataSourceImpl(
     override suspend fun getFileLinks(chatId: String, fileIds: List<String>): Result<FileLinksResponseDto> {
         return runCatching {
             apiService.getFileLinks(chatId = chatId, body = FileLinksRequestDto(fileIds)).handleResponse { it }.getOrThrow()
+        }
+    }
+
+    override suspend fun sendMessage(chatId: String, sendMessageRequestDto: SendMessageRequestDto): Result<SendMessageResponseDto> {
+        return runCatching {
+            apiService.sendMessage(chatId = chatId, body = sendMessageRequestDto).handleResponse { it }.getOrThrow()
+        }
+    }
+
+    override suspend fun initMediaUpload(request: MediaUploadInitRequestDto): Result<MediaUploadInitResponseDto> {
+        return runCatching {
+            apiService.initMediaUpload(body = request).handleResponse { it }.getOrThrow()
+        }
+    }
+
+    override suspend fun uploadMediaPart(uploadId: String, partIndex: Int, bytes: ByteArray): Result<Unit> {
+        return runCatching {
+            val requestBody = bytes.toRequestBody("application/octet-stream".toMediaTypeOrNull())
+            apiService.uploadMediaPart(uploadId = uploadId, partIndex = partIndex, body = requestBody).handleUnitResponse().getOrThrow()
+        }
+    }
+
+    override suspend fun finalizeMediaUpload(uploadId: String, request: MediaUploadFinalizeRequestDto): Result<MediaUploadFinalizeResponseDto> {
+        return runCatching {
+            apiService.finalizeMediaUpload(uploadId = uploadId, body = request).handleResponse { it }.getOrThrow()
         }
     }
 }

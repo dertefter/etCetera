@@ -11,6 +11,7 @@ import com.dertefter.data.dto.feed.PostDto
 import com.dertefter.data.dto.followers.FollowerUserDto
 import com.dertefter.data.dto.me.Me
 import com.dertefter.data.dto.me.Privacy
+import com.dertefter.data.dto.messenger.MessageDto
 import com.dertefter.data.dto.notifications.NotificationDto
 import com.dertefter.data.dto.search.SearchHashtagDto
 import com.dertefter.data.dto.search.TopClanDto
@@ -128,4 +129,9 @@ interface LocalDataSource {
 
     suspend fun saveDraft(key: String, draftDto: DraftDto)
     fun getDraft(key: String): Flow<DraftDto>
+
+    suspend fun saveMessages(type: PageType, tab: String, self: String, messages: List<MessageDto>, chatId: String)
+    suspend fun getMessagesForPage(type: PageType, tab: String, self: String): List<MessageDto>
+    suspend fun saveMessage(message: MessageDto, chatId: String)
+    suspend fun deleteMessage(messageId: String)
 }
