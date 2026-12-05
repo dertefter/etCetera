@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.TypefaceCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.util.TypedValueCompat.spToPx
 import androidx.datastore.preferences.core.Preferences
@@ -306,7 +307,7 @@ fun Context.textAsBitmap(
     val paint = TextPaint(Paint.ANTI_ALIAS_FLAG)
     paint.textSize = spToPx(fontSize.value, this.resources.displayMetrics)
     paint.color = color.toArgb()
-    paint.typeface = Typeface.create(Typeface.DEFAULT, fontWeight.value, false)
+    paint.typeface = TypefaceCompat.create(this, Typeface.DEFAULT, fontWeight.value, false)
 
     if (shadowRadius > 0f) {
         paint.setShadowLayer(shadowRadius, shadowDx, shadowDy, shadowColor)
