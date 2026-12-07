@@ -7,6 +7,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dertefter.design.R
 import com.dertefter.design.icons.Icons
@@ -45,11 +47,14 @@ fun AppNavigationButton(
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     hazeState: HazeState? = null,
     enabled: Boolean = true,
+    containerHeight: Dp = 40.dp,
+    iconSize: Dp = 24.dp,
+    contentPadding: PaddingValues = PaddingValues(4.dp)
 ){
 
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val width by animateDpAsState(targetValue = if (isPressed) 64.dp else 40.dp, label = "width")
+    val width by animateDpAsState(targetValue = if (isPressed) containerHeight*16/10 else containerHeight, label = "width")
 
     val containerColor by animateColorAsState(
         if (enabled) containerColor else IconButtonDefaults.filledIconButtonColors().disabledContainerColor
@@ -65,10 +70,10 @@ fun AppNavigationButton(
 
     Box(
         modifier = modifier
-            .padding(all = 4.dp)
+            .padding(contentPadding)
             .size(
                 width = width,
-                height = 40.dp
+                height = containerHeight
             )
             .clip(CircleShape)
             .combinedClickable(
@@ -102,7 +107,7 @@ fun AppNavigationButton(
             tint = contentColor,
             contentDescription = contentDescription ?: stringResource(R.string.design_back_content_desc),
             modifier = Modifier
-                .size(24.dp)
+                .size(iconSize)
         )
     }
 }
@@ -134,7 +139,10 @@ private fun AppNavigationButtonDarkPreview() {
                     .background(MaterialTheme.colorScheme.surface)
                     .padding(16.dp)
             ) {
-                AppNavigationButton(onClick = {})
+                AppNavigationButton(
+                    containerHeight = 100.dp,
+                    onClick = {}
+                )
             }
         },
     )

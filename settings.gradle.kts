@@ -89,7 +89,8 @@ include(":app_mobile:feat:event_viewer")
 include(":app_mobile:feat:onboarding")
 include(":app_mobile:feat:pin_changer")
 include(":app_mobile:feat:oss")
-include(":app_mobile:feat:messanger")
+include(":app_mobile:feat:chat_list")
+include(":app_mobile:feat:chat")
 
 //wearable
 include(":app_wearable")

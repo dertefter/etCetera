@@ -19,6 +19,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.dertefter.attachment_viewer.AttachmentViewerRoute
 import com.dertefter.auth.AuthRoute
 import com.dertefter.banner_edit.BannerEditRoute
+import com.dertefter.chat.ChatRoute
 import com.dertefter.comments.CommentsRoute
 import com.dertefter.crash_reports.CrashReportsRoute
 import com.dertefter.edbi_users.EdbiUsers
@@ -33,8 +34,7 @@ import com.dertefter.new_post.NewCommentRoute
 import com.dertefter.new_post.NewPostRoute
 import com.dertefter.new_post.RepostRoute
 import com.dertefter.notifications.NotificationsRoute
-import com.dertefter.messanger.chat_list.ChatListRoute
-import com.dertefter.messanger.chat.ChatRoute
+import com.dertefter.chat_list.ChatListRoute
 import com.dertefter.post.PostRoute
 import com.dertefter.report.ReportRoute
 import com.dertefter.search.SearchRoute
