@@ -106,8 +106,8 @@ class ChatViewModel(
                     else -> emptyList()
                 }
                 val existingIds = existingItems.map { it.messageId }.toSet()
-                val filteredLocal = local.filter { localMsg ->
-                    localMsg.messageId !in existingIds && existingItems.none { it.text == localMsg.text && it.senderId == localMsg.senderId }
+                val filteredLocal = local.filter { (val messageId, val senderId, val text) ->
+                    messageId !in existingIds && existingItems.none { (val senderId1 = senderId, val text1 = text) -> text1 == text && senderId1 == senderId }
                 }
 
                 if (filteredLocal.size != local.size) {
@@ -197,7 +197,7 @@ class ChatViewModel(
                 navigator.navigateUp()
             }
             is Event.OnOpenAttachmentsViewer -> {
-                navigator.navigate(
+                navigator.openAsDialog(
                     Routes.AttachmentsViewer(
                         attachments = event.attachments.map { it.toNavigationModel() },
                         viewPosition = event.position
