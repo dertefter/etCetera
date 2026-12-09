@@ -90,6 +90,7 @@ fun VideoAttachment(
             modifier = Modifier
                 .background(backgroundColor)
                 .fillMaxWidth(),
+            surfaceType = 2,
             contentScale = videoContentScale,
             shutter = {
                 Box(
