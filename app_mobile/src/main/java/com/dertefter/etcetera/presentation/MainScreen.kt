@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -262,10 +263,6 @@ fun MainScreen(
         containerColor = MaterialTheme.colorScheme.surfaceContainer
     )
 
-    val dialogBgBlurStyle = HazeMaterials.regular(
-        containerColor = Color.Black
-    )
-
     val hideNav =
         activeBackStack.lastOrNull() is Routes.AttachmentsViewer
                 || activeBackStack.lastOrNull() is Routes.Auth
@@ -456,10 +453,7 @@ fun MainScreen(
     ) {
         Box(
             modifier = Modifier
-                .hazeBlur(
-                    input = HazeInput.Sources(hazeState),
-                    style = dialogBgBlurStyle
-                )
+                .background(Color.Black)
                 .fillMaxSize()
         ){
 
