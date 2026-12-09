@@ -154,14 +154,14 @@ object NetworkModule {
                         val bodyString = response.peekBody(1024 * 1024).string()
                         val jsonObject = json.parseToJsonElement(bodyString).jsonObject
                         val errorCode = jsonObject["error"]?.jsonObject?.get("code")?.jsonPrimitive?.contentOrNull
-                        if (errorCode == "SESSION_NOT_FOUND" || errorCode == "SESSION_REVOKED") {
+                        if (errorCode == "SESSION_NOT_FOUND" || errorCode == "SESSION_REVOKED" || errorCode == "REFRESH_TOKEN_MISSING") {
                             val login = request.tag(String::class.java) ?: runBlocking { localDataSource.currentLogin.first() }
-                            login?.let { l ->
-                                runBlocking {
-                                    localDataSource.switchToLogin(null)
+                            runBlocking {
+                                login?.let { l ->
                                     tokenManager.deleteAccessTokenForLogin(l)
                                     tokenManager.deleteRefreshTokenForLogin(l)
                                 }
+                                localDataSource.switchToLogin(null)
                             }
                         }
                     } catch (_: Exception) {}
@@ -274,15 +274,16 @@ object NetworkModule {
                 try {
                     val jsonObject = json.parseToJsonElement(bodyString).jsonObject
                     val errorCode = jsonObject["error"]?.jsonObject?.get("code")?.jsonPrimitive?.contentOrNull
-                    if (errorCode == "SESSION_NOT_FOUND" || errorCode == "SESSION_REVOKED") {
+                    if (errorCode == "SESSION_NOT_FOUND" || errorCode == "SESSION_REVOKED" || errorCode == "REFRESH_TOKEN_MISSING") {
                         val login = request.tag(String::class.java) ?: runBlocking { localDataSource.currentLogin.first() }
-                        login?.let { l ->
-                            runBlocking {
-                                localDataSource.switchToLogin(null)
+                        runBlocking {
+                            login?.let { l ->
                                 tokenManager.deleteAccessTokenForLogin(l)
                                 tokenManager.deleteRefreshTokenForLogin(l)
                             }
+                            localDataSource.switchToLogin(null)
                         }
+
                     }
                 } catch (_: Exception) {}
 
