@@ -23,9 +23,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContent
 import androidx.compose.foundation.layout.size
@@ -248,8 +245,8 @@ fun ChatBottomBar(
                 .padding(bottom = bottomBarBottomPadding)
                 .padding(horizontal = bottomBarHorizontalPadding)
                 .shadow(
-                    elevation = bottomBarBottomPadding,
-                    shape = RoundedCornerShape(bottomBarRadius)
+                    elevation = bottomBarHorizontalPadding,
+                    shape = RoundedCornerShape(bottomBarRadius),
                 )
                 .clip(RoundedCornerShape(bottomBarRadius))
                 .then(
