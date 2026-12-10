@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
@@ -24,11 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import com.dertefter.chat_list.component.ChatCard
 import com.dertefter.data.dto.messenger.ChatDto
 import com.dertefter.design.components.loading.AppLoadingIndicator
 import com.dertefter.design.theme.spacing
-import com.dertefter.chat_list.R
-import com.dertefter.chat_list.component.ChatCard
+import com.jamal_aliev.paginator.compose.cursor.PaginatedLazyListScope
 import com.jamal_aliev.paginator.compose.cursor.paginated
 import com.jamal_aliev.paginator.compose.cursor.rememberPaginated
 import com.jamal_aliev.paginator.core.extension.isErrorState
@@ -117,7 +116,7 @@ fun ChatsFeed(
     }
 }
 
-private fun LazyListScope.chatItems(
+private fun PaginatedLazyListScope.chatItems(
     items: List<ChatDto>,
     onEvent: (Event) -> Unit
 ) {

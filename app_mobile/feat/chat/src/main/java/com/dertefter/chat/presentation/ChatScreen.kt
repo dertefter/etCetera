@@ -46,6 +46,7 @@ import com.dertefter.design.components.avatar.Avatar
 import com.dertefter.design.components.buttons.AppNavigationButton
 import com.dertefter.design.components.post.PrettyDate
 import com.dertefter.design.components.post.PrettyDateType
+import com.dertefter.design.components.loading.AppLoadingIndicator
 import com.dertefter.design.theme.AppTheme
 import com.dertefter.design.theme.appBarFaded
 import com.dertefter.design.theme.bottomNavHeight
@@ -53,6 +54,8 @@ import com.dertefter.design.theme.isFold
 import com.dertefter.design.theme.spacing
 import com.jamal_aliev.paginator.compose.cursor.paginated
 import com.jamal_aliev.paginator.compose.cursor.rememberPaginated
+import com.jamal_aliev.paginator.core.extension.isErrorState
+import com.jamal_aliev.paginator.core.extension.isProgressState
 import com.jamal_aliev.paginator.core.page.PaginatorUiState
 import com.jamal_aliev.paginator.cursor.MutableCursorPaginator
 import com.jamal_aliev.paginator.cursor.bookmark.CursorBookmark
@@ -207,13 +210,6 @@ private fun AnimatedContentState(
 
     when (uiState) {
         PaginatorUiState.Idle -> {
-            MessagesSkeleton(
-                modifier = Modifier
-                    .padding(
-                        horizontal = MaterialTheme.spacing.defaultScreenPadding
-                    )
-                    .padding(bottom = MaterialTheme.bottomNavHeight)
-            )
         }
 
         is PaginatorUiState.Empty -> {
@@ -284,17 +280,11 @@ private fun AnimatedContentState(
                                 }
                             }
                         }
-                    }
-                }
 
-                if (uiState is PaginatorUiState.Loading && items.isEmpty()) {
-                    MessagesSkeleton(
-                        modifier = Modifier
-                            .padding(
-                                horizontal = MaterialTheme.spacing.defaultScreenPadding
-                            )
-                            .padding(bottom = MaterialTheme.bottomNavHeight)
-                    )
+                        appendIndicator {
+                            MessageAppendIndicator(uiState)
+                        }
+                    }
                 }
 
                 val currentDateTime by remember(chatListItems, listState) {
@@ -546,5 +536,30 @@ fun ChatScreenPreview2() {
             paginator = samplePaginator,
             meUserId = "me",
             onEvent = {})
+    }
+}
+
+@Composable
+private fun MessageAppendIndicator(state: PaginatorUiState<MessageDto>) {
+    Box(
+        Modifier
+            .fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        when (state) {
+            is PaginatorUiState.Loading -> AppLoadingIndicator()
+            is PaginatorUiState.Error -> Text("Ошибка загрузки сообщений")
+            is PaginatorUiState.Content -> {
+                state.appendState?.let { appendState ->
+                    if (appendState.isProgressState()) {
+                        AppLoadingIndicator()
+                    } else if (appendState.isErrorState()) {
+                        Text("Ошибка загрузки сообщений")
+                    }
+                }
+            }
+
+            else -> {}
+        }
     }
 }
