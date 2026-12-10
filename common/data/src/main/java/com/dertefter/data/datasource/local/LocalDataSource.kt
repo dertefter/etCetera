@@ -88,9 +88,6 @@ interface LocalDataSource {
     fun getTopClans(): Flow<List<TopClanDto>?>
     suspend fun saveTopClans(clans: List<TopClanDto>)
 
-    val emojiAvatarHarmonizationColor: Flow<String?>
-    suspend fun updateEmojiAvatarHarmonizationColor(color: String?)
-
     val animatedEmoji: Flow<Boolean>
     suspend fun updateAnimatedEmoji(value: Boolean)
 

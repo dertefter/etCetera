@@ -37,7 +37,6 @@ val LocalIsDark = staticCompositionLocalOf { false }
 val LocalIsTab = staticCompositionLocalOf { false }
 val LocalIsBlurSupported = staticCompositionLocalOf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
 
-val LocalEmojiAvatarHarmonizationColor = staticCompositionLocalOf { EmojiAvatarHarmonizationColor.PRIMARY_CONTAINER }
 val LocalPostContained = staticCompositionLocalOf { true }
 val LocalAttachmentsHorizontalExtraSpace = staticCompositionLocalOf { true }
 val LocalAttachmentsIsCarousel = staticCompositionLocalOf { true }
@@ -154,11 +153,6 @@ val MaterialTheme.customColors: CustomColors
     @ReadOnlyComposable
     get() = LocalCustomColors.current
 
-val MaterialTheme.emojiAvatarHarmonizeColor: EmojiAvatarHarmonizationColor
-    @Composable
-    @ReadOnlyComposable
-    get() = LocalEmojiAvatarHarmonizationColor.current
-
 val MaterialTheme.isFold: Boolean
     @Composable
     @ReadOnlyComposable
@@ -235,26 +229,10 @@ val MaterialTheme.isBlurSupported: Boolean
     get() = LocalIsBlurSupported.current
 
 
-enum class EmojiAvatarHarmonizationColor {
-    DEFAULT,
-    PRIMARY,
-    SECONDARY,
-    TERTIARY,
-    SURFACE_CONTAINER,
-    PRIMARY_CONTAINER,
-    SECONDARY_CONTAINER,
-    TERTIARY_CONTAINER
-}
-
-
-
-
-
 @Composable
 fun AppTheme(
     darkTheme: Boolean? = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
-    emojiAvatarHarmonizeColor: EmojiAvatarHarmonizationColor = EmojiAvatarHarmonizationColor.DEFAULT,
     postContained: Boolean = true,
     attachmentsHorizontalExtraSpace: Boolean = true,
     attachmentsIsCarousel: Boolean = true,
@@ -313,7 +291,6 @@ fun AppTheme(
         LocalIsTab provides isTab,
         LocalIsDark provides darkTheme,
         LocalIsBlurSupported provides isBlurSupported,
-        LocalEmojiAvatarHarmonizationColor provides emojiAvatarHarmonizeColor,
         LocalPostContained provides postContained,
         LocalAttachmentsHorizontalExtraSpace provides attachmentsHorizontalExtraSpace,
         LocalAttachmentsIsCarousel provides attachmentsIsCarousel,
@@ -358,7 +335,7 @@ fun AppTheme(
 
 
             val customColors =
-                remember(likeColor, onLikeColor, likeContainerColor, onLikeContainerColor, emojiAvatarHarmonizeColor) {
+                remember(likeColor, onLikeColor, likeContainerColor, onLikeContainerColor) {
                     CustomColors(
                         likeColor = likeColor,
                         onLikeColor = onLikeColor,

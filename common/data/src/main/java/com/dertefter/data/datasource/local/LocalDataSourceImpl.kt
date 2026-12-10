@@ -59,7 +59,6 @@ class LocalDataSourceImpl(
     private val notificationCountKey = intPreferencesKey("notification_count")
     private val loginHistoryKey = stringSetPreferencesKey("login_history")
     private val skipOnBoardingKey = booleanPreferencesKey("skip_on_boarding")
-    private val emojiAvatarHarmonizationColorKey = stringPreferencesKey("emoji_avatar_harmonization_color")
     private val animatedEmojiKey = booleanPreferencesKey("animated_emoji")
     private val darkThemeKey = booleanPreferencesKey("dark_theme")
     private val postContainedKey = booleanPreferencesKey("post_contained")
@@ -331,20 +330,6 @@ class LocalDataSourceImpl(
 
     override suspend fun saveTopClans(clans: List<TopClanDto>) {
         db().searchDao().updateTopClans(clans.map { it.asEntity() })
-    }
-
-    override val emojiAvatarHarmonizationColor: Flow<String?> = settingsDataStore.data.map { preferences ->
-        preferences[emojiAvatarHarmonizationColorKey]
-    }
-
-    override suspend fun updateEmojiAvatarHarmonizationColor(color: String?) {
-        settingsDataStore.edit { preferences ->
-            if (color == null) {
-                preferences.remove(emojiAvatarHarmonizationColorKey)
-            } else {
-                preferences[emojiAvatarHarmonizationColorKey] = color
-            }
-        }
     }
 
     override val animatedEmoji: Flow<Boolean> = settingsDataStore.data.map { preferences ->

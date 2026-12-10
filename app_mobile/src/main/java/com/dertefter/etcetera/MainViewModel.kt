@@ -3,7 +3,6 @@ package com.dertefter.etcetera
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dertefter.data.datasource.local.TokenManager
-import com.dertefter.data.dto.app.EmojiAvatarHarmonizationColor
 import com.dertefter.data.repository.AuthRepository
 import com.dertefter.data.repository.CrashlyticsRepository
 import com.dertefter.data.repository.EventsRepository
@@ -66,7 +65,6 @@ class MainViewModel(
     )
 
     val themeState: StateFlow<ThemeState?> = combine(
-        settingsRepository.emojiAvatarHarmonizationColor,
         settingsRepository.animatedEmoji,
         settingsRepository.darkTheme,
         settingsRepository.postContained,
@@ -79,20 +77,18 @@ class MainViewModel(
         settingsRepository.appBarFaded,
         settingsRepository.skipOnBoarding
     ) { params: Array<Any?> ->
-        val emojiAvatarHarmonizationColor = params[0] as EmojiAvatarHarmonizationColor
-        val animatedEmoji = params[1] as Boolean
-        val darkTheme = params[2] as Boolean?
-        val postContained = params[3] as Boolean
-        val postShowUsername = params[4] as Boolean
-        val postSwapDateAndUsername = params[5] as Boolean
-        val navFloating = params[6] as Boolean
-        val navLabeled = params[7] as Boolean
-        val navBlurred = params[8] as Boolean
-        val appBarBlurred = params[9] as Boolean
-        val appBarFaded = params[10] as Boolean?
-        val skipOnBoarding = params[11] as Boolean
+        val animatedEmoji = params[0] as Boolean
+        val darkTheme = params[1] as Boolean?
+        val postContained = params[2] as Boolean
+        val postShowUsername = params[3] as Boolean
+        val postSwapDateAndUsername = params[4] as Boolean
+        val navFloating = params[5] as Boolean
+        val navLabeled = params[6] as Boolean
+        val navBlurred = params[7] as Boolean
+        val appBarBlurred = params[8] as Boolean
+        val appBarFaded = params[9] as Boolean?
+        val skipOnBoarding = params[10] as Boolean
         ThemeState(
-            emojiAvatarHarmonizationColor,
             animatedEmoji,
             darkTheme,
             postContained,

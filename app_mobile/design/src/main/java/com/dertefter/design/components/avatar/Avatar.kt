@@ -5,7 +5,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.LruCache
 import android.util.Patterns
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -61,10 +60,8 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.dertefter.design.components.common.RoundedPolygonShape
 import com.dertefter.design.theme.AppTheme
-import com.dertefter.design.theme.EmojiAvatarHarmonizationColor
 import com.dertefter.design.theme.NotoColorEmoji
 import com.dertefter.design.theme.animatedEmoji
-import com.dertefter.design.theme.emojiAvatarHarmonizeColor
 import com.dertefter.design.theme.spacing
 import com.materialkolor.ktx.harmonize
 import kotlinx.coroutines.Dispatchers
@@ -177,22 +174,8 @@ fun EmojiAvatar(
     val lottieComposition = lottieCompositionResult.value
 
 
-    val emojiAvatarHarmonizeColor = MaterialTheme.emojiAvatarHarmonizeColor
-
     val targetBgColor = MaterialTheme.colorScheme.surfaceContainer
-
-    val targetEmojiColorStart by animateColorAsState(
-        when (emojiAvatarHarmonizeColor) {
-            EmojiAvatarHarmonizationColor.PRIMARY -> MaterialTheme.colorScheme.primary
-            EmojiAvatarHarmonizationColor.SECONDARY -> MaterialTheme.colorScheme.secondary
-            EmojiAvatarHarmonizationColor.TERTIARY -> MaterialTheme.colorScheme.tertiary
-            EmojiAvatarHarmonizationColor.SURFACE_CONTAINER -> MaterialTheme.colorScheme.surfaceContainer
-            EmojiAvatarHarmonizationColor.PRIMARY_CONTAINER -> MaterialTheme.colorScheme.primaryContainer
-            EmojiAvatarHarmonizationColor.SECONDARY_CONTAINER -> MaterialTheme.colorScheme.secondaryContainer
-            EmojiAvatarHarmonizationColor.TERTIARY_CONTAINER -> MaterialTheme.colorScheme.tertiaryContainer
-            else -> MaterialTheme.colorScheme.surfaceContainer
-        }
-    )
+    val targetEmojiColorStart = MaterialTheme.colorScheme.onPrimaryFixedVariant
     val targetEmojiColorEnd = Color.Black
 
     var baseEmojiColor by remember(emoji) { mutableStateOf<Color?>(null) }
@@ -206,13 +189,11 @@ fun EmojiAvatar(
 
     val harmonizedEmojiStartColor by remember(
         baseEmojiColor,
-        targetEmojiColorStart,
-        emojiAvatarHarmonizeColor
+        targetEmojiColorStart
     ) {
         derivedStateOf {
             val color = baseEmojiColor ?: return@derivedStateOf targetEmojiColorStart
-            if (emojiAvatarHarmonizeColor == EmojiAvatarHarmonizationColor.DEFAULT) color
-            else color.harmonize(targetEmojiColorStart, matchSaturation = true)
+            color.harmonize(targetEmojiColorStart, matchSaturation = true)
         }
     }
 
@@ -381,9 +362,7 @@ private fun emojiToLlottieUrl(emoji: String): String {
 @Preview(showBackground = true, wallpaper = Wallpapers.GREEN_DOMINATED_EXAMPLE, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun EmojiAvatarPreview2() {
-    AppTheme(
-        emojiAvatarHarmonizeColor = EmojiAvatarHarmonizationColor.DEFAULT
-    ) {
+    AppTheme {
 
         val emojiList = listOf(
             "🐞", "🐜", "🪰", "🪱", "🦗", "🕷️", "🕸️", "🦂", "🐢", "🐍",
@@ -454,9 +433,7 @@ private fun EmojiAvatarPreview2() {
 )
 @Composable
 private fun EmojiAvatarPreview() {
-    AppTheme(
-        emojiAvatarHarmonizeColor = EmojiAvatarHarmonizationColor.PRIMARY
-    ) {
+    AppTheme {
 
         EmojiAvatar(
             modifier = Modifier

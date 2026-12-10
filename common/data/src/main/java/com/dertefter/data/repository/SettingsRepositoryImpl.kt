@@ -1,9 +1,7 @@
 package com.dertefter.data.repository
 
 import com.dertefter.data.datasource.local.LocalDataSource
-import com.dertefter.data.dto.app.EmojiAvatarHarmonizationColor
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -24,21 +22,6 @@ class SettingsRepositoryImpl(
 
     override suspend fun updateSkipOnBoarding(value: Boolean) {
         localDataSource.updateSkipOnBoarding(value)
-    }
-
-    override val emojiAvatarHarmonizationColor: Flow<EmojiAvatarHarmonizationColor> =
-        localDataSource.emojiAvatarHarmonizationColor.map { colorName ->
-            colorName?.let {
-                try {
-                    EmojiAvatarHarmonizationColor.valueOf(it)
-                } catch (_: IllegalArgumentException) {
-                    EmojiAvatarHarmonizationColor.DEFAULT
-                }
-            } ?: EmojiAvatarHarmonizationColor.DEFAULT
-        }
-
-    override suspend fun updateEmojiAvatarHarmonizationColor(color: EmojiAvatarHarmonizationColor) {
-        localDataSource.updateEmojiAvatarHarmonizationColor(color.name)
     }
 
     override val darkTheme: Flow<Boolean?> = localDataSource.darkTheme

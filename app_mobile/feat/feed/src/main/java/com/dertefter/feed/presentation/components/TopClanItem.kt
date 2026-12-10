@@ -32,8 +32,6 @@ import androidx.palette.graphics.Palette
 import com.dertefter.data.dto.search.TopClanDto
 import com.dertefter.design.common.prettifyInt
 import com.dertefter.design.theme.AppTheme
-import com.dertefter.design.theme.EmojiAvatarHarmonizationColor
-import com.dertefter.design.theme.emojiAvatarHarmonizeColor
 import com.dertefter.design.theme.spacing
 import com.materialkolor.ktx.harmonize
 import kotlinx.coroutines.Dispatchers
@@ -49,29 +47,8 @@ fun TopClanItem(
     isCountVisible: Boolean = true
 ){
 
-    val emojiAvatarHarmonizeColor = MaterialTheme.emojiAvatarHarmonizeColor
-
-    val containerColor = when (emojiAvatarHarmonizeColor) {
-        EmojiAvatarHarmonizationColor.PRIMARY -> MaterialTheme.colorScheme.primary
-        EmojiAvatarHarmonizationColor.SECONDARY -> MaterialTheme.colorScheme.secondary
-        EmojiAvatarHarmonizationColor.TERTIARY -> MaterialTheme.colorScheme.tertiary
-        EmojiAvatarHarmonizationColor.SURFACE_CONTAINER -> MaterialTheme.colorScheme.surfaceContainer
-        EmojiAvatarHarmonizationColor.PRIMARY_CONTAINER -> MaterialTheme.colorScheme.primaryContainer
-        EmojiAvatarHarmonizationColor.SECONDARY_CONTAINER -> MaterialTheme.colorScheme.secondaryContainer
-        EmojiAvatarHarmonizationColor.TERTIARY_CONTAINER -> MaterialTheme.colorScheme.tertiaryContainer
-        else -> MaterialTheme.colorScheme.surfaceContainer
-    }
-
-    val contentColor = when (emojiAvatarHarmonizeColor) {
-        EmojiAvatarHarmonizationColor.PRIMARY -> MaterialTheme.colorScheme.onPrimary
-        EmojiAvatarHarmonizationColor.SECONDARY -> MaterialTheme.colorScheme.onSecondary
-        EmojiAvatarHarmonizationColor.TERTIARY -> MaterialTheme.colorScheme.onTertiary
-        EmojiAvatarHarmonizationColor.SURFACE_CONTAINER -> MaterialTheme.colorScheme.onSurfaceVariant
-        EmojiAvatarHarmonizationColor.PRIMARY_CONTAINER -> MaterialTheme.colorScheme.onPrimaryContainer
-        EmojiAvatarHarmonizationColor.SECONDARY_CONTAINER -> MaterialTheme.colorScheme.onSecondaryContainer
-        EmojiAvatarHarmonizationColor.TERTIARY_CONTAINER -> MaterialTheme.colorScheme.onTertiaryContainer
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val containerColor = MaterialTheme.colorScheme.primary
+    val contentColor = MaterialTheme.colorScheme.onPrimary
 
     var baseEmojiColor by remember(clanDto.avatar) { mutableStateOf<Color?>(null) }
 
@@ -84,27 +61,21 @@ fun TopClanItem(
 
     val harmonizedContainerColor by remember(
         baseEmojiColor,
-        containerColor,
-        emojiAvatarHarmonizeColor
+        containerColor
     ) {
         derivedStateOf {
             val color = baseEmojiColor ?: return@derivedStateOf containerColor
-            if (emojiAvatarHarmonizeColor == EmojiAvatarHarmonizationColor.DEFAULT) color.copy(alpha = 0.3f)
-            else color.harmonize(containerColor, matchSaturation = true)
+            color.harmonize(containerColor, matchSaturation = true)
         }
     }
 
-    val primaryColor = MaterialTheme.colorScheme.primary
-
     val harmonizedContentColor by remember(
         baseEmojiColor,
-        contentColor,
-        emojiAvatarHarmonizeColor
+        contentColor
     ) {
         derivedStateOf {
             val color = baseEmojiColor ?: return@derivedStateOf contentColor
-            if (emojiAvatarHarmonizeColor == EmojiAvatarHarmonizationColor.DEFAULT) color.harmonize(primaryColor, matchSaturation = true)
-            else color.harmonize(contentColor, matchSaturation = true)
+            color.harmonize(contentColor, matchSaturation = true)
         }
     }
 

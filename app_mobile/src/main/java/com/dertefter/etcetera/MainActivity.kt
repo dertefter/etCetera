@@ -3,7 +3,6 @@ package com.dertefter.etcetera
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -18,7 +17,6 @@ import com.dertefter.etcetera.navigation.AppNavHost
 import com.dertefter.navigation.DeepLinkParser
 import com.dertefter.etcetera.presentation.MainScreen
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
-import com.dertefter.design.theme.EmojiAvatarHarmonizationColor as DesignColor
 
 class MainActivity : ComponentActivity() {
 
@@ -55,11 +53,7 @@ class MainActivity : ComponentActivity() {
                 if (uiState.isReady){
                     themeState?.let { themeState ->
 
-                        val harmonizationColor =
-                            DesignColor.valueOf(themeState.emojiHarmonizationColor.name)
-
                         AppTheme(
-                            emojiAvatarHarmonizeColor = harmonizationColor,
                             darkTheme = themeState.darkTheme,
                             postContained = themeState.postContained,
                             postShowUsername = themeState.postShowUsername,

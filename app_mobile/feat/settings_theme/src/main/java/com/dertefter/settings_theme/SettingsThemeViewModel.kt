@@ -3,7 +3,6 @@ package com.dertefter.settings_theme
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.AppScope
-import com.dertefter.data.dto.app.EmojiAvatarHarmonizationColor
 import com.dertefter.data.repository.SettingsRepository
 import com.dertefter.navigation.Navigator
 import com.dertefter.settings_theme.presentation.Event
@@ -24,8 +23,6 @@ class SettingsThemeViewModel(
     private val navigator: Navigator,
     private val settingsRepository: SettingsRepository
 ) : ViewModel() {
-
-    private val _emojiAvatarHarmonizationColor = settingsRepository.emojiAvatarHarmonizationColor
 
     private val _animatedEmoji = settingsRepository.animatedEmoji
 
@@ -48,7 +45,6 @@ class SettingsThemeViewModel(
     private val _appBarFaded = settingsRepository.appBarFaded
 
     val uiState = combine(
-        _emojiAvatarHarmonizationColor,
         _animatedEmoji,
         _darkTheme,
         _postContained,
@@ -60,19 +56,17 @@ class SettingsThemeViewModel(
         _appBarBlurred,
         _appBarFaded
     ) { params: Array<Any?> ->
-        val color = params[0] as EmojiAvatarHarmonizationColor
-        val animatedEmoji = params[1] as Boolean
-        val darkTheme = params[2] as Boolean?
-        val postContained = params[3] as Boolean
-        val postShowUsername = params[4] as Boolean
-        val postSwapDateAndUsername = params[5] as Boolean
-        val navFloating = params[6] as Boolean
-        val navLabeled = params[7] as Boolean
-        val navBlurred = params[8] as Boolean
-        val appBarBlurred = params[9] as Boolean
-        val appBarFaded = params[10] as Boolean?
+        val animatedEmoji = params[0] as Boolean
+        val darkTheme = params[1] as Boolean?
+        val postContained = params[2] as Boolean
+        val postShowUsername = params[3] as Boolean
+        val postSwapDateAndUsername = params[4] as Boolean
+        val navFloating = params[5] as Boolean
+        val navLabeled = params[6] as Boolean
+        val navBlurred = params[7] as Boolean
+        val appBarBlurred = params[8] as Boolean
+        val appBarFaded = params[9] as Boolean?
         UiState(
-            color,
             animatedEmoji,
             darkTheme,
             postContained,
@@ -102,12 +96,6 @@ class SettingsThemeViewModel(
 
             is Event.OnNavigateBack -> {
                 navigator.navigateUp()
-            }
-
-            is Event.OnUpdateEmojiAvatarHarmonizationColor -> {
-                viewModelScope.launch {
-                    settingsRepository.updateEmojiAvatarHarmonizationColor(event.color)
-                }
             }
 
             is Event.OnUpdateAnimatedEmoji -> {

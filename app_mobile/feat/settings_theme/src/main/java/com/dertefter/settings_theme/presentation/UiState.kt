@@ -1,9 +1,6 @@
 package com.dertefter.settings_theme.presentation
 
-import com.dertefter.data.dto.app.EmojiAvatarHarmonizationColor
-
 data class UiState(
-    val emojiAvatarHarmonizeColor: EmojiAvatarHarmonizationColor,
     val animatedEmoji: Boolean = true,
     val darkTheme: Boolean?,
     val postContained: Boolean,
@@ -14,5 +11,4 @@ data class UiState(
     val navBlurred: Boolean,
     val appBarBlurred: Boolean = true,
     val appBarFaded: Boolean? = null,
-
 )

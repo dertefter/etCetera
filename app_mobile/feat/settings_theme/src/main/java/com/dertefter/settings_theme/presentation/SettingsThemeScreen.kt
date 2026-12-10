@@ -16,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -30,13 +29,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.dertefter.data.dto.app.EmojiAvatarHarmonizationColor
 import com.dertefter.design.components.appbar.AppTopBar
 import com.dertefter.design.components.avatar.Avatar
 import com.dertefter.design.components.buttons.AppNavigationButton
@@ -60,9 +56,6 @@ fun SettingsThemeScreen(
     val hazeState = rememberHazeState()
 
     val isBlurSupported = MaterialTheme.isBlurSupported
-
-    // Цвет гармонизации аватаров и цвет текста поверх него
-    val [harmonizationColor, onHarmonizationColor] = uiState.emojiAvatarHarmonizeColor.getColors()
 
     // Набор эмодзи для превью аватаров
     val previewEmojiList = listOf("💙", "🦎", "🎁", "⚙️", "🥲", "🍃", "👽", "🦐")
@@ -162,61 +155,6 @@ fun SettingsThemeScreen(
                                 )
                             }
                         }
-                    }
-
-                    item{
-                        var menuExpanded by remember { mutableStateOf(false) }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ){
-                            Text(
-                                text = stringResource(R.string.settings_theme_emoji_harmonization),
-                                modifier = Modifier.weight(1f)
-                            )
-
-                            Box {
-                                Text(
-                                    text = uiState.emojiAvatarHarmonizeColor.getDisplayName(),
-                                    style = MaterialTheme.typography.labelMediumEmphasized,
-                                    color = onHarmonizationColor,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier
-                                        .clip(MaterialTheme.shapes.medium)
-                                        .background(harmonizationColor)
-                                        .clickable { menuExpanded = true }
-                                        .padding(MaterialTheme.spacing.large)
-                                )
-                                DropdownMenu(
-                                    expanded = menuExpanded,
-                                    onDismissRequest = { menuExpanded = false },
-                                    shape = MaterialTheme.shapes.largeIncreased,
-                                ) {
-                                    EmojiAvatarHarmonizationColor.entries.forEach { color ->
-                                        val [itemBackgroundColor, itemContentColor] = color.getColors()
-                                        DropdownMenuItem(
-                                            text = { Text(color.getDisplayName()) },
-                                            onClick = {
-                                                onEvent(Event.OnUpdateEmojiAvatarHarmonizationColor(color))
-                                                menuExpanded = false
-                                            },
-                                            modifier = Modifier
-                                                .padding(horizontal = MaterialTheme.spacing.medium)
-                                                .padding(bottom = MaterialTheme.spacing.small)
-                                                .clip(MaterialTheme.shapes.medium)
-                                                .background(itemBackgroundColor),
-                                            colors = MenuDefaults.itemColors(
-                                                textColor = itemContentColor,
-                                            )
-                                        )
-                                    }
-                                }
-                            }
-
-                        }
-
-
                     }
 
                     item {
@@ -436,42 +374,12 @@ fun SettingsThemeScreen(
 
     }
 }
-@Composable
-private fun EmojiAvatarHarmonizationColor.getDisplayName(): String {
-    return when (this) {
-        EmojiAvatarHarmonizationColor.DEFAULT -> stringResource(R.string.settings_theme_harmonization_default)
-        EmojiAvatarHarmonizationColor.PRIMARY -> stringResource(R.string.settings_theme_harmonization_primary)
-        EmojiAvatarHarmonizationColor.SECONDARY -> stringResource(R.string.settings_theme_harmonization_secondary)
-        EmojiAvatarHarmonizationColor.TERTIARY -> stringResource(R.string.settings_theme_harmonization_tertiary)
-        EmojiAvatarHarmonizationColor.SURFACE_CONTAINER -> stringResource(R.string.settings_theme_harmonization_surface_container)
-        EmojiAvatarHarmonizationColor.PRIMARY_CONTAINER -> stringResource(R.string.settings_theme_harmonization_primary_container)
-        EmojiAvatarHarmonizationColor.SECONDARY_CONTAINER -> stringResource(R.string.settings_theme_harmonization_secondary_container)
-        EmojiAvatarHarmonizationColor.TERTIARY_CONTAINER -> stringResource(R.string.settings_theme_harmonization_tertiary_container)
-    }
-}
-
-@Composable
-private fun EmojiAvatarHarmonizationColor.getColors(): Pair<Color, Color> {
-    val colorScheme = MaterialTheme.colorScheme
-    return when (this) {
-        EmojiAvatarHarmonizationColor.DEFAULT -> colorScheme.surfaceVariant to colorScheme.onSurfaceVariant
-        EmojiAvatarHarmonizationColor.PRIMARY -> colorScheme.primary to colorScheme.onPrimary
-        EmojiAvatarHarmonizationColor.SECONDARY -> colorScheme.secondary to colorScheme.onSecondary
-        EmojiAvatarHarmonizationColor.TERTIARY -> colorScheme.tertiary to colorScheme.onTertiary
-        EmojiAvatarHarmonizationColor.SURFACE_CONTAINER -> colorScheme.surfaceContainerHigh to colorScheme.onSurface
-        EmojiAvatarHarmonizationColor.PRIMARY_CONTAINER -> colorScheme.primaryContainer to colorScheme.onPrimaryContainer
-        EmojiAvatarHarmonizationColor.SECONDARY_CONTAINER -> colorScheme.secondaryContainer to colorScheme.onSecondaryContainer
-        EmojiAvatarHarmonizationColor.TERTIARY_CONTAINER -> colorScheme.tertiaryContainer to colorScheme.onTertiaryContainer
-    }
-}
-
 @Preview(showBackground = true)
 @Composable
 private fun SettingsThemeScreenPreview() {
     AppTheme {
         SettingsThemeScreen(
             uiState = UiState(
-                emojiAvatarHarmonizeColor = EmojiAvatarHarmonizationColor.PRIMARY_CONTAINER,
                 animatedEmoji = true,
                 darkTheme = false,
                 postContained = true,
