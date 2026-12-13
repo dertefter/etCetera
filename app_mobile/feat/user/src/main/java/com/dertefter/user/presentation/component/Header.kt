@@ -107,7 +107,7 @@ fun Header(
                         .blur(60.dp, edgeTreatment =  BlurredEdgeTreatment.Unbounded)
                         .padding(bottom = avatarSize / 2)
                         .clip(MaterialTheme.shapes.extraLarge)
-                        .alpha(0.7f)
+                        .alpha(0.45f)
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         .fillMaxWidth()
                         .height(172.dp),
