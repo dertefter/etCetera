@@ -113,6 +113,7 @@ dependencies {
     implementation(project(":app_mobile:feat:oss"))
 
     implementation(libs.coil.gif)
+    implementation(libs.coil.svg)
     implementation(libs.core.splashscreen)
     implementation(libs.activity.compose)
     implementation(libs.appcompat)

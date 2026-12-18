@@ -38,6 +38,7 @@ dependencies {
     api(project(":common:navigation"))
     implementation(project(":app_mobile:design"))
 
+    implementation(libs.coil.svg)
     api(libs.metro.runtime)
     api(libs.metrox.viewmodel)
     implementation(libs.metrox.viewmodel.compose)
