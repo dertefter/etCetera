@@ -8,6 +8,11 @@ import com.dertefter.design.R
 @Suppress("unused")
 object Icons {
 
+    val Reply: ImageVector
+        @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_reply)
+
+    val ArrowDownward: ImageVector
+        @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_arrow_downward)
     val Schedule: ImageVector
         @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_schedule)
 
