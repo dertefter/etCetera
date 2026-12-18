@@ -499,4 +499,8 @@ class LocalDataSourceImpl(
     override suspend fun deleteMessage(messageId: String) {
         db().messageDao().deleteMessage(messageId)
     }
+
+    override suspend fun updateUserOnline(userId: String, online: Boolean) {
+        db().userDao().updateUserOnline(userId, online)
+    }
 }

@@ -16,6 +16,7 @@ import com.dertefter.data.dto.user.SubscriptionDto
 import com.dertefter.data.dto.user.VisibilityDto
 import com.dertefter.data.dto.messenger.DeliveryStatus
 import com.dertefter.data.dto.messenger.MessageAttachmentDto
+import com.dertefter.data.dto.messenger.MessageReplyToDto
 import kotlinx.serialization.json.Json
 
 class RoomConverters {
@@ -195,6 +196,22 @@ class RoomConverters {
             json.decodeFromString(statusString)
         } catch (_: Exception) {
             DeliveryStatus.Sent
+        }
+    }
+
+    @TypeConverter
+    fun fromMessageReplyToDto(replyTo: MessageReplyToDto?): String? {
+        return replyTo?.let { json.encodeToString(it) }
+    }
+
+    @TypeConverter
+    fun toMessageReplyToDto(replyToString: String?): MessageReplyToDto? {
+        return replyToString?.let {
+            try {
+                json.decodeFromString(it)
+            } catch (_: Exception) {
+                null
+            }
         }
     }
 

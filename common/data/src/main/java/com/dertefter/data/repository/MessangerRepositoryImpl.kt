@@ -60,21 +60,46 @@ class MessangerRepositoryImpl(
     private val chatsFlows = ConcurrentHashMap<String, MutableStateFlow<ChatDto?>>()
     private val activeChatsPaginators = CopyOnWriteArrayList<WeakReference<MutableCursorPaginator<String, ChatDto>>>()
     private val activeMessagesPaginators = CopyOnWriteArrayList<WeakReference<MutableCursorPaginator<String, MessageDto>>>()
-    private val chatMessagePaginators = ConcurrentHashMap<String, MutableCursorPaginator<String, MessageDto>>()
 
     private val webSocketManager = MessengerWebSocketManager(
         okHttpClient = okHttpClient,
         localDataSource = localDataSource,
         json = json,
-        onMessageReceived = { chatId, message ->
-            chatMessagePaginators[chatId]?.let { paginator ->
+        onMessageReceived = { _, _ ->
+            refreshActiveMessagePaginators()
+        },
+        onMessagesReadReceived = { chatId, userId, lastReadMessageId ->
+            val existingChat = chatsFlows[chatId]?.value ?: findChatInPaginators(chatId)
+            val isOtherUser = existingChat?.otherUserId == null || userId == existingChat.otherUserId
+            val updatedChat = if (existingChat != null) {
+                if (isOtherUser) {
+                    existingChat.copy(otherReadMessageId = lastReadMessageId)
+                } else {
+                    existingChat.copy(myReadMessageId = lastReadMessageId)
+                }
+            } else {
+                ChatDto(
+                    chatId = chatId,
+                    otherReadMessageId = lastReadMessageId
+                )
+            }
+            updateChatInMem(updatedChat)
+            refreshActiveMessagePaginators()
+        },
+        onPresenceReceived = { _, _ -> }
+    ).also {
+        it.connect()
+    }
+
+    private fun refreshActiveMessagePaginators() {
+        activeMessagesPaginators.removeIf { it.get() == null }
+        activeMessagesPaginators.forEach { ref ->
+            ref.get()?.let { paginator ->
                 CoroutineScope(Dispatchers.Main).launch {
                     paginator.refreshAll()
                 }
             }
         }
-    ).also {
-        it.connect()
     }
 
     override fun getChatsPaginator(): MutableCursorPaginator<String, ChatDto> {
@@ -94,7 +119,7 @@ class MessangerRepositoryImpl(
                             .onFailureLog(crashlyticsRepository).getOrThrow()
 
                         data.chats.forEach { chat ->
-                            chatsFlows.getOrPut(chat.chatId) { MutableStateFlow(null) }.value = chat
+                            updateChatInMem(chat)
                         }
 
                         CursorLoadResult(
@@ -130,85 +155,98 @@ class MessangerRepositoryImpl(
 
     override fun getMessagesPaginatorForChat(chatId: String): MutableCursorPaginator<String, MessageDto> {
         val cacheKey = chatId
-        return chatMessagePaginators.getOrPut(chatId) {
-            mutableCursorPaginator(capacity = UNLIMITED_CAPACITY) {
-                cache = CursorMostRecentPagingCache(maxSize = 50)
-                load { cursor ->
-                    val requestCursor = if (cursor?.self == "initial") null else cursor?.self
-                    val result = loadCursorResultWithLocalFallback(
-                        localDataSource = localDataSource,
-                        crashlyticsRepository = crashlyticsRepository,
+        return mutableCursorPaginator(capacity = UNLIMITED_CAPACITY) {
+            cache = CursorMostRecentPagingCache(maxSize = 50)
+            load { cursor ->
+                val requestCursor = if (cursor?.self == "initial") null else cursor?.self
+
+                val result = loadCursorResultWithLocalFallback(
+                    localDataSource = localDataSource,
+                    crashlyticsRepository = crashlyticsRepository,
+                    type = PageType.MESSAGE,
+                    tab = cacheKey,
+                    cursor = cursor,
+                    remote = {
+                        val data = remoteDataSource.getMessengerMessages(chatId = chatId, limit = 50, before = requestCursor)
+                            .onFailureLog(crashlyticsRepository).getOrThrow()
+
+                        data.myLastRead?.messageId?.let { lastReadId ->
+                            val currentChat = chatsFlows[chatId]?.value
+                                ?: findChatInPaginators(chatId)
+                                ?: ChatDto(chatId = chatId, myReadMessageId = lastReadId)
+                            if (currentChat.myReadMessageId != lastReadId) {
+                                updateChatInMem(currentChat.copy(myReadMessageId = lastReadId))
+                            } else {
+                                updateChatInMem(currentChat)
+                            }
+                        }
+
+                        val messagesList = data.messages
+
+                        val fileIds = messagesList.flatMap { msg ->
+                            msg.attachments.mapNotNull { it.fileId }
+                        }.distinct()
+
+                        val updatedMessages = if (fileIds.isNotEmpty()) {
+                            val linksResult = remoteDataSource.getFileLinks(chatId, fileIds).getOrNull()
+                            val linksMap = linksResult?.links?.associateBy { it.fileId } ?: emptyMap()
+
+                            messagesList.map { msg ->
+                                if (msg.attachments.isEmpty()) {
+                                    msg
+                                } else {
+                                    val updatedAttachments = msg.attachments.map { att ->
+                                        val linkInfo = att.fileId?.let { linksMap[it] }
+                                        if (linkInfo != null) {
+                                            att.copy(
+                                                url = linkInfo.url ?: att.url,
+                                                thumbUrl = linkInfo.thumbUrl ?: att.thumbUrl,
+                                                expiresIn = linkInfo.expiresIn ?: att.expiresIn
+                                            )
+                                        } else {
+                                            att
+                                        }
+                                    }
+                                    msg.copy(attachments = updatedAttachments)
+                                }
+                            }
+                        } else {
+                            messagesList
+                        }
+
+                        val nextCursor = if (updatedMessages.isNotEmpty()) updatedMessages.lastOrNull()?.messageId else null
+                        val prevCursor = if (updatedMessages.isNotEmpty()) updatedMessages.firstOrNull()?.messageId else null
+
+                        localDataSource.saveMessages(PageType.MESSAGE, cacheKey, cursor?.self ?: "initial", updatedMessages, chatId)
+
+                        CursorLoadResult(
+                            data = updatedMessages,
+                            bookmark = CursorBookmark(
+                                prev = prevCursor,
+                                self = cursor?.self ?: "initial",
+                                next = nextCursor
+                            )
+                        )
+                    },
+                    local = { localDataSource.getMessagesForPage(PageType.MESSAGE, cacheKey, cursor?.self ?: "initial") }
+                )
+
+                localDataSource.upsertPage(
+                    PageEntity(
                         type = PageType.MESSAGE,
                         tab = cacheKey,
-                        cursor = cursor,
-                        remote = {
-                            val data = remoteDataSource.getMessengerMessages(chatId = chatId, limit = 50, before = requestCursor)
-                                .onFailureLog(crashlyticsRepository).getOrThrow()
-
-                            val fileIds = data.messages.flatMap { msg ->
-                                msg.attachments.mapNotNull { it.fileId }
-                            }.distinct()
-
-                            val updatedMessages = if (fileIds.isNotEmpty()) {
-                                val linksResult = remoteDataSource.getFileLinks(chatId, fileIds).getOrNull()
-                                val linksMap = linksResult?.links?.associateBy { it.fileId } ?: emptyMap()
-
-                                data.messages.map { msg ->
-                                    if (msg.attachments.isEmpty()) {
-                                        msg
-                                    } else {
-                                        val updatedAttachments = msg.attachments.map { att ->
-                                            val linkInfo = att.fileId?.let { linksMap[it] }
-                                            if (linkInfo != null) {
-                                                att.copy(
-                                                    url = linkInfo.url ?: att.url,
-                                                    thumbUrl = linkInfo.thumbUrl ?: att.thumbUrl,
-                                                    expiresIn = linkInfo.expiresIn ?: att.expiresIn
-                                                )
-                                            } else {
-                                                att
-                                            }
-                                        }
-                                        msg.copy(attachments = updatedAttachments)
-                                    }
-                                }
-                            } else {
-                                data.messages
-                            }
-
-                            val nextCursor = if (updatedMessages.isNotEmpty()) updatedMessages.lastOrNull()?.messageId else null
-
-                            localDataSource.saveMessages(PageType.MESSAGE, cacheKey, cursor?.self ?: "initial", updatedMessages, chatId)
-
-                            CursorLoadResult(
-                                data = updatedMessages,
-                                bookmark = CursorBookmark(
-                                    prev = cursor?.prev,
-                                    self = cursor?.self ?: "initial",
-                                    next = nextCursor
-                                )
-                            )
-                        },
-                        local = { localDataSource.getMessagesForPage(PageType.MESSAGE, cacheKey, cursor?.self ?: "initial") }
+                        self = result.bookmark.self,
+                        prev = result.bookmark.prev,
+                        next = result.bookmark.next,
+                        isEmpty = result.data.isEmpty()
                     )
+                )
 
-                    localDataSource.upsertPage(
-                        PageEntity(
-                            type = PageType.MESSAGE,
-                            tab = cacheKey,
-                            self = result.bookmark.self,
-                            prev = result.bookmark.prev,
-                            next = result.bookmark.next,
-                            isEmpty = result.data.isEmpty()
-                        )
-                    )
-
-                    result
-                }
-                initialCursor = CursorBookmark(prev = null, self = "initial", next = null)
-            }.also {
-                activeMessagesPaginators.add(WeakReference(it))
+                result
             }
+            initialCursor = CursorBookmark(prev = null, self = "initial", next = null)
+        }.also {
+            activeMessagesPaginators.add(WeakReference(it))
         }
     }
 
@@ -239,12 +277,27 @@ class MessangerRepositoryImpl(
     }
 
     private fun updateChatInMem(chatDto: ChatDto) {
-        chatsFlows[chatDto.chatId]?.value = chatDto
+        val existing = chatsFlows[chatDto.chatId]?.value
+        val merged = if (existing != null) {
+            existing.copy(
+                chatType = chatDto.chatType ?: existing.chatType,
+                otherUserId = chatDto.otherUserId ?: existing.otherUserId,
+                title = chatDto.title ?: existing.title,
+                avatar = chatDto.avatar ?: existing.avatar,
+                lastMessage = chatDto.lastMessage ?: existing.lastMessage,
+                otherReadMessageId = chatDto.otherReadMessageId ?: existing.otherReadMessageId,
+                myReadMessageId = chatDto.myReadMessageId ?: existing.myReadMessageId,
+                unreadCount = chatDto.unreadCount
+            )
+        } else {
+            chatDto
+        }
+        chatsFlows.getOrPut(chatDto.chatId) { MutableStateFlow(null) }.value = merged
         activeChatsPaginators.removeIf { it.get() == null }
         activeChatsPaginators.forEach { ref ->
             ref.get()?.updateWhere(
                 predicate = { it.chatId == chatDto.chatId },
-                transform = { chatDto }
+                transform = { merged }
             )
         }
     }
@@ -427,5 +480,31 @@ class MessangerRepositoryImpl(
         withContext(Dispatchers.IO) {
             localDataSource.saveMessage(message, chatId)
         }
+    }
+
+    override suspend fun markChatRead(chatId: String, lastReadMessageId: String): Result<com.dertefter.data.dto.messenger.MarkReadResponseDto> {
+        val currentChat = chatsFlows[chatId]?.value ?: findChatInPaginators(chatId)
+        if (currentChat != null && currentChat.unreadCount == 0 && currentChat.myReadMessageId == lastReadMessageId) {
+            return Result.success(
+                com.dertefter.data.dto.messenger.MarkReadResponseDto(
+                    remainingUnread = 0,
+                    lastReadMessage = lastReadMessageId
+                )
+            )
+        }
+        return remoteDataSource.markChatRead(chatId, lastReadMessageId)
+            .onFailureLog(crashlyticsRepository)
+            .onSuccess { response ->
+                val chat = chatsFlows[chatId]?.value ?: findChatInPaginators(chatId)
+                val updatedChat = chat?.copy(
+                    myReadMessageId = response.lastReadMessage ?: lastReadMessageId,
+                    unreadCount = response.remainingUnread
+                ) ?: ChatDto(
+                    chatId = chatId,
+                    myReadMessageId = response.lastReadMessage ?: lastReadMessageId,
+                    unreadCount = response.remainingUnread
+                )
+                updateChatInMem(updatedChat)
+            }
     }
 }

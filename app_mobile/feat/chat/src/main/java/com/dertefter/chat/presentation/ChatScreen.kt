@@ -1,8 +1,13 @@
 package com.dertefter.chat.presentation
 
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,14 +16,18 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,8 +36,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,9 +55,10 @@ import com.dertefter.design.components.appbar.AppTopBar
 import com.dertefter.design.components.appbar.AppTopBarStyle
 import com.dertefter.design.components.avatar.Avatar
 import com.dertefter.design.components.buttons.AppNavigationButton
+import com.dertefter.design.components.loading.AppLoadingIndicator
 import com.dertefter.design.components.post.PrettyDate
 import com.dertefter.design.components.post.PrettyDateType
-import com.dertefter.design.components.loading.AppLoadingIndicator
+import com.dertefter.design.icons.Icons
 import com.dertefter.design.theme.AppTheme
 import com.dertefter.design.theme.appBarFaded
 import com.dertefter.design.theme.bottomNavHeight
@@ -67,8 +79,12 @@ import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.blur.materials.HazeMaterials
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.ZoneId
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun ChatScreen(
@@ -77,10 +93,21 @@ fun ChatScreen(
     paginator: MutableCursorPaginator<String, MessageDto>,
     meUserId: String?,
     attachedFiles: List<AttachedFile> = emptyList(),
+    scrollToMessageId: String? = null,
+    messageNotFound: Unit? = null,
+    replyingToMessage: MessageDto? = null,
     onEvent: (Event) -> Unit,
 ) {
 
     val context = LocalContext.current
+
+    LaunchedEffect(messageNotFound) {
+        if (messageNotFound != null) {
+            Toast.makeText(context, "Сообщение не найдено", Toast.LENGTH_SHORT).show()
+            onEvent(Event.OnClearMessageNotFound)
+        }
+    }
+
     val textFieldState = rememberTextFieldState()
 
     val filePickerLauncher = rememberLauncherForActivityResult(
@@ -96,13 +123,20 @@ fun ChatScreen(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
 
-    val listState = rememberSaveable(paginator, saver = LazyListState.Saver) { LazyListState() }
+    val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+    val unreadCount = chatState?.unreadCount ?: 0
+    val showScrollToBottom by remember(listState, chatState) {
+        derivedStateOf {
+            val count = chatState?.unreadCount ?: 0
+            listState.canScrollBackward || count > 0
+        }
+    }
 
-    val appBarCustomOverlapFraction by animateFloatAsState(
-        if (listState.canScrollForward) 1f else 0f
-    )
+    val appBarCustomOverlapFraction = 1f
 
-    Scaffold(modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection), topBar = {
+    Scaffold(modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
 
         val floatingAppBar = MaterialTheme.appBarFaded ?: MaterialTheme.isFold
 
@@ -174,23 +208,80 @@ fun ChatScreen(
                         onEvent(Event.OnNavigateBack)
                     })
             })
-    }, bottomBar = {
+    },
+        floatingActionButton = {
+            AnimatedVisibility(
+                visible = showScrollToBottom,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut()
+            ) {
+                Box {
+                    AppNavigationButton(
+                        onClick = {
+                            coroutineScope.launch {
+                                listState.animateScrollToItem(0)
+                            }
+                        },
+                        icon = Icons.ArrowDownward,
+                        hazeState = hazeState,
+                        modifier = Modifier.size(50.dp)
+                    )
+                    if (unreadCount > 0) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(x = 4.dp, y = (-4).dp)
+                                .background(MaterialTheme.colorScheme.primary, CircleShape)
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = if (unreadCount > 99) "99+" else unreadCount.toString(),
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        floatingActionButtonPosition = FabPosition.End,
+        bottomBar = {
         ChatBottomBar(
             hazeState = hazeState,
             attachedFiles = attachedFiles,
             textFieldState = textFieldState,
             context = context,
             filePickerLauncher = filePickerLauncher,
-            onEvent = onEvent
+            replyingToMessage = replyingToMessage,
+            meUserId = meUserId,
+            onEvent = { event ->
+                if (event is Event.OnSendMessage) {
+                    coroutineScope.launch {
+                        listState.animateScrollToItem(0)
+                    }
+                }
+                onEvent(event)
+            }
         )
     }) { contentPadding ->
+        TiledAsyncImage(
+            model = "https://xn--d1ah4a.com/cdn/public/assets/chat-background.svg",
+            modifier = Modifier
+                .hazeSource(hazeState)
+                .fillMaxSize()
+        )
+
+
         AnimatedContentState(
+            chatState = chatState,
             hazeState = hazeState,
             uiState = paginatorUiState,
             contentPadding = contentPadding,
             paginator = paginator,
             meUserId = meUserId,
             listState = listState,
+            scrollToMessageId = scrollToMessageId,
             onEvent = onEvent,
         )
     }
@@ -198,12 +289,14 @@ fun ChatScreen(
 
 @Composable
 private fun AnimatedContentState(
+    chatState: ChatDto?,
     hazeState: HazeState,
     uiState: PaginatorUiState<MessageDto>,
     contentPadding: PaddingValues,
     paginator: MutableCursorPaginator<String, MessageDto>,
     meUserId: String?,
     listState: LazyListState,
+    scrollToMessageId: String?,
     onEvent: (Event) -> Unit
 ) {
     val paged = paginator.rememberPaginated(state = listState)
@@ -229,15 +322,76 @@ private fun AnimatedContentState(
                 is PaginatorUiState.Content -> uiState.items
             }
 
-            val firstMessageId = remember(items) { items.firstOrNull()?.messageId }
-            LaunchedEffect(firstMessageId) {
-                if (firstMessageId != null) {
-                    listState.animateScrollToItem(0)
+            val chatListItems = remember(items) {
+                buildChatListItems(items)
+            }
+
+            var initialScrollDone by remember(chatState?.chatId) { mutableStateOf(false) }
+
+            LaunchedEffect(chatListItems, chatState?.myReadMessageId, chatState?.unreadCount) {
+                if (!initialScrollDone && chatListItems.isNotEmpty()) {
+                    val unreadCount = chatState?.unreadCount ?: 0
+                    if (unreadCount > 0) {
+                        val lastReadId = chatState?.myReadMessageId
+                        if (!lastReadId.isNullOrEmpty()) {
+                            val targetIndex = chatListItems.indexOfFirst {
+                                it is ChatListItem.MessageItem && it.message.messageId == lastReadId
+                            }
+                            if (targetIndex != -1) {
+                                initialScrollDone = true
+                                listState.scrollToItem(targetIndex)
+                            }
+                        }
+                    } else {
+                        initialScrollDone = true
+                    }
                 }
             }
 
-            val chatListItems = remember(items) {
-                buildChatListItems(items)
+            LaunchedEffect(scrollToMessageId, chatListItems) {
+                val targetId = scrollToMessageId ?: return@LaunchedEffect
+                val targetIndex = chatListItems.indexOfFirst {
+                    it is ChatListItem.MessageItem && it.message.messageId == targetId
+                }
+                if (targetIndex != -1) {
+                    initialScrollDone = true
+                    listState.animateScrollToItem(targetIndex)
+                    onEvent(Event.OnClearScrollToMessage)
+                }
+            }
+
+            var lastSentReadId by remember(chatState?.chatId) { mutableStateOf<String?>(null) }
+
+            LaunchedEffect(chatState?.chatId, chatListItems, chatState?.unreadCount, chatState?.myReadMessageId) {
+                while (isActive) {
+                    delay(180L.milliseconds)
+                    val unreadCount = chatState?.unreadCount ?: 0
+                    if (unreadCount == 0) continue
+
+                    val visibleItems = listState.layoutInfo.visibleItemsInfo
+                    if (visibleItems.isNotEmpty()) {
+                        val minVisibleIndex = visibleItems.minOf { it.index }
+                        val lastVisibleItem = chatListItems.getOrNull(minVisibleIndex)
+                        if (lastVisibleItem is ChatListItem.MessageItem) {
+                            val visibleMsgId = lastVisibleItem.message.messageId
+                            val currentReadId = chatState?.myReadMessageId
+
+                            if (visibleMsgId == currentReadId || visibleMsgId == lastSentReadId) {
+                                continue
+                            }
+
+                            val readIndex = if (currentReadId.isNullOrEmpty()) -1 else {
+                                chatListItems.indexOfFirst {
+                                    it is ChatListItem.MessageItem && it.message.messageId == currentReadId
+                                }
+                            }
+                            if (readIndex == -1 || minVisibleIndex < readIndex) {
+                                lastSentReadId = visibleMsgId
+                                onEvent(Event.OnMarkRead(visibleMsgId))
+                            }
+                        }
+                    }
+                }
             }
 
             Box(
@@ -259,12 +413,27 @@ private fun AnimatedContentState(
                                     is ChatListItem.MessageItem -> item.message.messageId
                                     is ChatListItem.DateHeaderItem -> item.id
                                 }
-                            }) { _, item ->
+                            }) { index, item ->
                             when (item) {
                                 is ChatListItem.MessageItem -> {
+                                    val otherReadId = chatState?.otherReadMessageId
+                                    val readIndex = if (otherReadId.isNullOrEmpty()) -1 else {
+                                        chatListItems.indexOfFirst {
+                                            it is ChatListItem.MessageItem && it.message.messageId == otherReadId
+                                        }
+                                    }
+                                    val isMessageRead = if (otherReadId.isNullOrEmpty()) {
+                                        false
+                                    } else if (readIndex != -1) {
+                                        index >= readIndex
+                                    } else {
+                                        item.message.messageId <= otherReadId
+                                    }
+
                                     MessageBubble(
                                         message = item.message,
                                         meUserId = meUserId,
+                                        isRead = isMessageRead,
                                         modifier = Modifier.padding(horizontal = MaterialTheme.spacing.defaultScreenPadding),
                                         onAttachmentClick = { attachments, position ->
                                             onEvent(
@@ -272,7 +441,14 @@ private fun AnimatedContentState(
                                                     attachments, position
                                                 )
                                             )
-                                        })
+                                        },
+                                        onReplyClick = { messageId ->
+                                            onEvent(Event.OnReplyClick(messageId))
+                                        },
+                                        onSlide = {
+                                            onEvent(Event.OnSelectReplyMessage(item.message))
+                                        }
+                                    )
                                 }
 
                                 is ChatListItem.DateHeaderItem -> {
@@ -412,7 +588,7 @@ fun ChatDateHeader(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = false)
 @Composable
 fun ChatScreenPreview() {
     AppTheme {
@@ -477,7 +653,7 @@ fun ChatScreenPreview() {
 }
 
 
-@Preview(showBackground = true)
+@Preview(showBackground = false)
 @Composable
 fun ChatScreenPreview2() {
     AppTheme {

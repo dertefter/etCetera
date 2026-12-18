@@ -32,6 +32,8 @@ import com.dertefter.data.dto.messenger.ChatDto
 import com.dertefter.data.dto.messenger.ChatsResponseDto
 import com.dertefter.data.dto.messenger.FileLinksRequestDto
 import com.dertefter.data.dto.messenger.FileLinksResponseDto
+import com.dertefter.data.dto.messenger.MarkReadRequestDto
+import com.dertefter.data.dto.messenger.MarkReadResponseDto
 import com.dertefter.data.dto.messenger.MediaUploadFinalizeRequestDto
 import com.dertefter.data.dto.messenger.MediaUploadFinalizeResponseDto
 import com.dertefter.data.dto.messenger.MediaUploadInitRequestDto
@@ -367,6 +369,12 @@ interface ApiService {
         @Path("chatId") chatId: String,
         @Body body: SendMessageRequestDto
     ): Response<SendMessageResponseDto>
+
+    @POST("api/v1/messenger/chats/{chatId}/read")
+    suspend fun markChatRead(
+        @Path("chatId") chatId: String,
+        @Body body: MarkReadRequestDto
+    ): Response<MarkReadResponseDto>
 
     @POST("api/v1/messenger/media/upload/init")
     suspend fun initMediaUpload(

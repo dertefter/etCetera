@@ -22,7 +22,9 @@ class MessengerWebSocketManager(
     private val okHttpClient: OkHttpClient,
     private val localDataSource: LocalDataSource,
     private val json: Json,
-    private val onMessageReceived: (chatId: String, message: MessageDto) -> Unit
+    private val onMessageReceived: (chatId: String, message: MessageDto) -> Unit = { _, _ -> },
+    private val onMessagesReadReceived: (chatId: String, userId: String, lastReadMessageId: String) -> Unit = { _, _, _ -> },
+    private val onPresenceReceived: (userId: String, isOnline: Boolean) -> Unit = { _, _ -> }
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var webSocket: WebSocket? = null
@@ -54,6 +56,26 @@ class MessengerWebSocketManager(
                                         localDataSource.saveMessage(msg, chatId)
                                         onMessageReceived(chatId, msg)
                                     }
+                                }
+                            }
+                        }
+                        "messages_read" -> {
+                            val chatId = event.chatId
+                            val userId = event.userId
+                            val lastReadMessage = event.lastReadMessage
+                            if (chatId != null && userId != null && lastReadMessage != null) {
+                                scope.launch {
+                                    onMessagesReadReceived(chatId, userId, lastReadMessage)
+                                }
+                            }
+                        }
+                        "presence" -> {
+                            val userId = event.userId
+                            val online = event.online
+                            if (userId != null && online != null) {
+                                scope.launch {
+                                    localDataSource.updateUserOnline(userId, online)
+                                    onPresenceReceived(userId, online)
                                 }
                             }
                         }

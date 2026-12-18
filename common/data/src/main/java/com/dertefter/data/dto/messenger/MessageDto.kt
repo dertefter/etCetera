@@ -4,12 +4,20 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
+data class MessageReplyToDto(
+    @SerialName("message_id") val messageId: String? = null,
+    @SerialName("sender_id") val senderId: String? = null,
+    val text: String? = null,
+    val attachments: List<MessageAttachmentDto> = emptyList()
+)
+
+@Serializable
 data class MessageDto(
     @SerialName("message_id") val messageId: String,
     @SerialName("sender_id") val senderId: String? = null,
     val text: String? = null,
     val attachments: List<MessageAttachmentDto> = emptyList(),
-    @SerialName("reply_to") val replyTo: String? = null,
+    @SerialName("reply_to") val replyTo: MessageReplyToDto? = null,
     @SerialName("forwarded_from_msg") val forwardedFromMsg: String? = null,
     @SerialName("forwarded_from_chat") val forwardedFromChat: String? = null,
     @SerialName("forwarded_from_sender_id") val forwardedFromSenderId: String? = null,
@@ -79,3 +87,17 @@ data class FileLinkDto(
     val expiresIn: Long? = null,
     val thumbUrl: String? = null
 )
+
+@Serializable
+data class MarkReadRequestDto(
+    @SerialName("last_read_message") val lastReadMessage: String
+)
+
+@Serializable
+data class MarkReadResponseDto(
+    @SerialName("remaining_unread") val remainingUnread: Int = 0,
+    @SerialName("last_read_message") val lastReadMessage: String? = null,
+    @SerialName("event_seq") val eventSeq: Long? = null,
+    @SerialName("event_seq_count") val eventSeqCount: Long? = null
+)
+

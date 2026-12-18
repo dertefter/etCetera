@@ -4,6 +4,7 @@ import androidx.room.Entity
 import com.dertefter.data.dto.messenger.DeliveryStatus
 import com.dertefter.data.dto.messenger.MessageAttachmentDto
 import com.dertefter.data.dto.messenger.MessageDto
+import com.dertefter.data.dto.messenger.MessageReplyToDto
 
 @Entity(tableName = "messages", primaryKeys = ["messageId"])
 data class MessageEntity(
@@ -12,7 +13,7 @@ data class MessageEntity(
     val senderId: String?,
     val text: String?,
     val attachments: List<MessageAttachmentDto>,
-    val replyTo: String?,
+    val replyTo: MessageReplyToDto?,
     val createdAt: String?,
     val deliveryStatus: DeliveryStatus,
     val isDeleted: Boolean

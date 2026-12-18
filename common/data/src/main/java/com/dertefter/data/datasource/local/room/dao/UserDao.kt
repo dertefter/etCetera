@@ -23,6 +23,9 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE id = :userId")
     suspend fun getUserById(userId: String): UserEntity?
 
+    @Query("UPDATE users SET online = :online WHERE id = :userId")
+    suspend fun updateUserOnline(userId: String, online: Boolean)
+
     @Query("SELECT * FROM users WHERE id IN (:userIds)")
     suspend fun getUsersByIds(userIds: List<String>): List<UserEntity>
 

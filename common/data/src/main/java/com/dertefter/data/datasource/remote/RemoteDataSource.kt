@@ -161,6 +161,8 @@ interface RemoteDataSource {
 
     suspend fun sendMessage(chatId: String, sendMessageRequestDto: SendMessageRequestDto): Result<SendMessageResponseDto>
 
+    suspend fun markChatRead(chatId: String, lastReadMessageId: String): Result<com.dertefter.data.dto.messenger.MarkReadResponseDto>
+
     suspend fun initMediaUpload(request: MediaUploadInitRequestDto): Result<MediaUploadInitResponseDto>
 
     suspend fun uploadMediaPart(uploadId: String, partIndex: Int, bytes: ByteArray): Result<Unit>

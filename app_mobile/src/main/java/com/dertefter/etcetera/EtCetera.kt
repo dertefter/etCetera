@@ -7,6 +7,7 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.gif.AnimatedImageDecoder
 import coil3.gif.GifDecoder
+import coil3.svg.SvgDecoder
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import com.dertefter.data.repository.PostRepository
@@ -54,6 +55,7 @@ class EtCetera : Application(), SingletonImageLoader.Factory, PostRepositoryProv
             .Builder(context)
             .components {
                 add(OkHttpNetworkFetcherFactory(appGraph.okHttpClient))
+                add(SvgDecoder.Factory())
                 if (SDK_INT >= 29) {
                     add(AnimatedImageDecoder.Factory())
                 } else {

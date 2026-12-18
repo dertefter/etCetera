@@ -33,6 +33,8 @@ interface MessangerRepository {
 
     suspend fun saveMessage(chatId: String, message: MessageDto)
 
+    suspend fun markChatRead(chatId: String, lastReadMessageId: String): Result<com.dertefter.data.dto.messenger.MarkReadResponseDto>
+
 }
 
 

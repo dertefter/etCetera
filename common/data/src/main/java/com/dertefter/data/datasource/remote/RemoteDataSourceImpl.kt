@@ -449,6 +449,15 @@ class RemoteDataSourceImpl(
         }
     }
 
+    override suspend fun markChatRead(chatId: String, lastReadMessageId: String): Result<com.dertefter.data.dto.messenger.MarkReadResponseDto> {
+        return runCatching {
+            apiService.markChatRead(
+                chatId = chatId,
+                body = com.dertefter.data.dto.messenger.MarkReadRequestDto(lastReadMessage = lastReadMessageId)
+            ).handleResponse { it }.getOrThrow()
+        }
+    }
+
     override suspend fun initMediaUpload(request: MediaUploadInitRequestDto): Result<MediaUploadInitResponseDto> {
         return runCatching {
             apiService.initMediaUpload(body = request).handleResponse { it }.getOrThrow()

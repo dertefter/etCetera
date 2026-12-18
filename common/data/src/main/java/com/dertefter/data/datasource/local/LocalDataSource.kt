@@ -131,4 +131,5 @@ interface LocalDataSource {
     suspend fun getMessagesForPage(type: PageType, tab: String, self: String): List<MessageDto>
     suspend fun saveMessage(message: MessageDto, chatId: String)
     suspend fun deleteMessage(messageId: String)
+    suspend fun updateUserOnline(userId: String, online: Boolean)
 }

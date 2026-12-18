@@ -8,6 +8,7 @@ import com.dertefter.data.dto.messenger.ChatDto
 import com.dertefter.data.dto.messenger.DeliveryStatus
 import com.dertefter.data.dto.messenger.MessageAttachmentDto
 import com.dertefter.data.dto.messenger.MessageDto
+import com.dertefter.data.dto.messenger.MessageReplyToDto
 import com.dertefter.data.repository.MeRepository
 import com.dertefter.data.repository.MessangerRepository
 import com.dertefter.navigation.Navigator
@@ -20,6 +21,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -71,79 +73,86 @@ class ChatViewModel(
     val attachedFiles: StateFlow<List<AttachedFile>> = _attachedFiles.asStateFlow()
     private val _localMessages = MutableStateFlow<List<MessageDto>>(emptyList())
 
-    fun getPaginator(chatId: String): MutableCursorPaginator<String, MessageDto> {
-        if (currentChatId != chatId || paginator == null) {
-            paginator?.release()
-            currentChatId = chatId
-            combinedUiState = null
-            val p = messangerRepository.getMessagesPaginatorForChat(chatId).also { setupPaginator(it) }
-            paginator = p
-            paginatorUiState = p.uiState.stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
-                initialValue = PaginatorUiState.Idle
-            )
-            chatState = messangerRepository.getChat(chatId).stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
-                initialValue = null
-            )
-            viewModelScope.launch {
-                messangerRepository.updateChat(chatId)
+    private val _scrollToMessageId = MutableStateFlow<String?>(null)
+    val scrollToMessageId: StateFlow<String?> = _scrollToMessageId.asStateFlow()
+
+    private val _messageNotFoundEvent = MutableStateFlow<Unit?>(null)
+    val messageNotFoundEvent: StateFlow<Unit?> = _messageNotFoundEvent.asStateFlow()
+
+    private val _replyingToMessage = MutableStateFlow<MessageDto?>(null)
+    val replyingToMessage: StateFlow<MessageDto?> = _replyingToMessage.asStateFlow()
+
+    private fun ensureInitialized(chatId: String) {
+        if (currentChatId == chatId && paginator != null && combinedUiState != null) return
+
+        paginator?.release()
+        currentChatId = chatId
+
+        val p = messangerRepository.getMessagesPaginatorForChat(chatId)
+        paginator = p
+        viewModelScope.launch { p.restart() }
+
+        val pUiState = p.uiState.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = PaginatorUiState.Idle
+        )
+        paginatorUiState = pUiState
+
+        chatState = messangerRepository.getChat(chatId).stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = null
+        )
+
+        combinedUiState = combine(pUiState, _localMessages) { uiState, local ->
+            val existingItems = when (uiState) {
+                is PaginatorUiState.Loading -> uiState.state.data
+                is PaginatorUiState.Error -> uiState.state.data
+                is PaginatorUiState.Content -> uiState.items
+                else -> emptyList()
             }
+            val existingIds = existingItems.map { it.messageId }.toSet()
+            val filteredLocal = local.filter { localMsg ->
+                localMsg.messageId !in existingIds && existingItems.none { existing ->
+                    existing.text == localMsg.text && existing.senderId == localMsg.senderId
+                }
+            }
+
+            val combined = (filteredLocal + existingItems).distinctBy { it.messageId }
+            if (combined.isNotEmpty()) {
+                PaginatorUiState.Content(
+                    prependState = (uiState as? PaginatorUiState.Content)?.prependState,
+                    items = combined,
+                    appendState = (uiState as? PaginatorUiState.Content)?.appendState
+                )
+            } else {
+                uiState
+            }
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = PaginatorUiState.Idle
+        )
+
+        viewModelScope.launch {
+            messangerRepository.updateChat(chatId)
         }
+    }
+
+    fun getPaginator(chatId: String): MutableCursorPaginator<String, MessageDto> {
+        ensureInitialized(chatId)
         return paginator!!
     }
 
     fun getCombinedUiState(chatId: String): StateFlow<PaginatorUiState<MessageDto>> {
-        getPaginator(chatId)
-        if (combinedUiState == null) {
-            combinedUiState = combine(paginatorUiState!!, _localMessages) { uiState, local ->
-                val existingItems = when (uiState) {
-                    is PaginatorUiState.Loading -> uiState.state.data
-                    is PaginatorUiState.Error -> uiState.state.data
-                    is PaginatorUiState.Content -> uiState.items
-                    else -> emptyList()
-                }
-                val existingIds = existingItems.map { it.messageId }.toSet()
-                val filteredLocal = local.filter { (val messageId, val senderId, val text) ->
-                    messageId !in existingIds && existingItems.none { (val senderId1 = senderId, val text1 = text) -> text1 == text && senderId1 == senderId }
-                }
-
-                if (filteredLocal.size != local.size) {
-                    _localMessages.value = filteredLocal
-                }
-
-                val combined = (filteredLocal + existingItems).distinctBy { it.messageId }
-                if (filteredLocal.isNotEmpty() || combined.isNotEmpty()) {
-                    PaginatorUiState.Content(
-                        prependState = if (uiState is PaginatorUiState.Content) uiState.prependState else null,
-                        items = combined,
-                        appendState = if (uiState is PaginatorUiState.Content) uiState.appendState else null
-                    )
-                } else if (uiState is PaginatorUiState.Idle) {
-                    PaginatorUiState.Idle
-                } else {
-                    uiState
-                }
-            }.stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
-                initialValue = PaginatorUiState.Idle
-            )
-        }
+        ensureInitialized(chatId)
         return combinedUiState!!
     }
 
     fun getChatState(chatId: String): StateFlow<ChatDto?> {
-        getPaginator(chatId)
+        ensureInitialized(chatId)
         return chatState!!
-    }
-
-    private fun setupPaginator(paginator: MutableCursorPaginator<String, MessageDto>) {
-        viewModelScope.launch {
-            paginator.restart()
-        }
     }
 
     private fun generateUUIDv7(): String {
@@ -193,9 +202,11 @@ class ChatViewModel(
                     paginator?.refreshAll()
                 }
             }
+
             Event.OnNavigateBack -> {
                 navigator.navigateUp()
             }
+
             is Event.OnOpenAttachmentsViewer -> {
                 navigator.openAsDialog(
                     Routes.AttachmentsViewer(
@@ -236,19 +247,39 @@ class ChatViewModel(
                 _attachedFiles.value = _attachedFiles.value.filter { it.uri != event.uri }
             }
 
+            is Event.OnSelectReplyMessage -> {
+                _replyingToMessage.value = event.message
+            }
+
+            Event.OnCancelReply -> {
+                _replyingToMessage.value = null
+            }
+
             is Event.OnSendMessage -> {
                 val chatId = currentChatId ?: return
                 val textToSend = event.text.trim()
                 val attachmentsToUpload = _attachedFiles.value
+                val replyMessage = _replyingToMessage.value
                 if (textToSend.isEmpty() && attachmentsToUpload.isEmpty()) return
 
+                _replyingToMessage.value = null
+
                 val tempMessageId = generateUUIDv7()
-                val optimisticAttachments = attachmentsToUpload.map { (val uri, val name, val mimeType, val size) ->
+                val optimisticAttachments = attachmentsToUpload.map { att ->
                     MessageAttachmentDto(
-                        filename = name,
-                        mime = mimeType,
-                        sizePlain = size,
-                        url = uri.toString()
+                        filename = att.name,
+                        mime = att.mimeType,
+                        sizePlain = att.size,
+                        url = att.uri.toString()
+                    )
+                }
+
+                val optimisticReplyTo = replyMessage?.let {
+                    MessageReplyToDto(
+                        messageId = it.messageId,
+                        senderId = it.senderId,
+                        text = it.text,
+                        attachments = it.attachments
                     )
                 }
 
@@ -257,6 +288,7 @@ class ChatViewModel(
                     senderId = meUserId.value,
                     text = textToSend,
                     attachments = optimisticAttachments,
+                    replyTo = optimisticReplyTo,
                     createdAt = Instant.now().toString(),
                     deliveryStatus = DeliveryStatus.Sending(0f)
                 )
@@ -292,13 +324,14 @@ class ChatViewModel(
                         val sendResult = messangerRepository.sendMessage(
                             chatId = chatId,
                             text = textToSend,
+                            replyToId = replyMessage?.messageId,
                             attachments = uploadedFileIds
                         )
-                        sendResult.onSuccess { (val messageId, val createdAt, val attachments) ->
+                        sendResult.onSuccess { res ->
                             val confirmedMessage = optimisticMessage.copy(
-                                messageId = messageId,
-                                createdAt = createdAt ?: optimisticMessage.createdAt,
-                                attachments = attachments.ifEmpty { optimisticMessage.attachments },
+                                messageId = res.messageId,
+                                createdAt = res.createdAt ?: optimisticMessage.createdAt,
+                                attachments = res.attachments.ifEmpty { optimisticMessage.attachments },
                                 deliveryStatus = DeliveryStatus.Sent
                             )
                             _localMessages.value = _localMessages.value.map { msg ->
@@ -311,6 +344,58 @@ class ChatViewModel(
                         }
                     }
                 }
+            }
+
+            is Event.OnReplyClick -> {
+                val targetId = event.messageId
+                viewModelScope.launch {
+                    val p = paginator ?: return@launch
+
+                    var found = false
+                    for (_ in 0 until 100) {
+                        val currentItems = combinedUiState?.value?.let { uiState ->
+                            when (uiState) {
+                                is PaginatorUiState.Content -> uiState.items
+                                is PaginatorUiState.Loading -> uiState.state.data
+                                is PaginatorUiState.Error -> uiState.state.data
+                                else -> emptyList()
+                            }
+                        } ?: emptyList()
+
+                        if (currentItems.any { it.messageId == targetId }) {
+                            found = true
+                            break
+                        }
+
+                        try {
+                            p.goNextPage()
+                        } catch (_: Exception) {
+                            ensureActive()
+                            break
+                        }
+                    }
+
+                    if (found) {
+                        _scrollToMessageId.value = targetId
+                    } else {
+                        _messageNotFoundEvent.value = Unit
+                    }
+                }
+            }
+
+            is Event.OnMarkRead -> {
+                val chatId = currentChatId ?: return
+                viewModelScope.launch {
+                    messangerRepository.markChatRead(chatId, event.messageId)
+                }
+            }
+
+            Event.OnClearScrollToMessage -> {
+                _scrollToMessageId.value = null
+            }
+
+            Event.OnClearMessageNotFound -> {
+                _messageNotFoundEvent.value = null
             }
         }
     }

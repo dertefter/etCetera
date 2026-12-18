@@ -16,6 +16,9 @@ fun ChatRoute(
     val chatState by viewModel.getChatState(chatId).collectAsStateWithLifecycle()
     val meUserId by viewModel.meUserId.collectAsStateWithLifecycle()
     val attachedFiles by viewModel.attachedFiles.collectAsStateWithLifecycle()
+    val scrollToMessageId by viewModel.scrollToMessageId.collectAsStateWithLifecycle()
+    val messageNotFound by viewModel.messageNotFoundEvent.collectAsStateWithLifecycle()
+    val replyingToMessage by viewModel.replyingToMessage.collectAsStateWithLifecycle()
     val paginator = viewModel.getPaginator(chatId)
 
     ChatScreen(
@@ -24,6 +27,9 @@ fun ChatRoute(
         paginator = paginator,
         meUserId = meUserId,
         attachedFiles = attachedFiles,
+        scrollToMessageId = scrollToMessageId,
+        messageNotFound = messageNotFound,
+        replyingToMessage = replyingToMessage,
         onEvent = viewModel::onEvent
     )
 }

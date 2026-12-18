@@ -115,7 +115,7 @@ fun EventViewerRoute(
         ComposeWebView(
             state = state,
             controller = controller,
-            settings = WebViewSettings(darkMode = DarkMode.LIGHT),
+            settings = WebViewSettings(darkMode = DarkMode.AUTO),
             client = client,
             modifier = Modifier.fillMaxSize(),
             javaScriptInterfaces = remember(bridge) { mapOf("AndroidBridge" to bridge) },

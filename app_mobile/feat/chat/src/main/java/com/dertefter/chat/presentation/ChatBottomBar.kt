@@ -42,12 +42,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
@@ -57,10 +60,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.dertefter.data.dto.messenger.MessageDto
+import com.dertefter.data.dto.messenger.MessageReplyToDto
 import com.dertefter.design.components.buttons.AppNavigationButton
 import com.dertefter.design.icons.Icons
 import com.dertefter.design.theme.AppTheme
@@ -83,6 +89,8 @@ fun ChatBottomBar(
     textFieldState: TextFieldState,
     context: Context,
     filePickerLauncher: ActivityResultLauncher<String>,
+    replyingToMessage: MessageDto? = null,
+    meUserId: String? = null,
     onEvent: (Event) -> Unit
 ) {
 
@@ -96,6 +104,13 @@ fun ChatBottomBar(
 
     val focusManager = LocalFocusManager.current
     var isFocused by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(replyingToMessage) {
+        if (replyingToMessage != null) {
+            focusRequester.requestFocus()
+        }
+    }
 
 
 
@@ -103,11 +118,14 @@ fun ChatBottomBar(
         isFocused
                 || textFieldState.text.isNotEmpty()
                 || attachedFiles.isNotEmpty()
+                || replyingToMessage != null
 
     val shrinkedBottomBar = (!reasonsToExpand && MaterialTheme.navFloating)
 
-    BackHandler(enabled = isFocused) {
-        focusManager.clearFocus()
+    if (!LocalInspectionMode.current) {
+        BackHandler(enabled = isFocused) {
+            focusManager.clearFocus()
+        }
     }
 
     val containerColor by animateColorAsState(
@@ -277,6 +295,45 @@ fun ChatBottomBar(
                 }
             }
 
+            if (replyingToMessage != null) {
+                val replyToDto = remember(replyingToMessage) {
+                    MessageReplyToDto(
+                        messageId = replyingToMessage.messageId,
+                        senderId = replyingToMessage.senderId,
+                        text = replyingToMessage.text,
+                        attachments = replyingToMessage.attachments
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    MessageReplyCard(
+                        replyTo = replyToDto,
+                        meUserId = meUserId,
+                        style = MessageReplyCardStyle.TRANSPARENT,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clip(CircleShape)
+                            .clickable { onEvent(Event.OnCancelReply) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Close,
+                            contentDescription = "Отменить ответ",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            }
+
             Row(
                 verticalAlignment = Alignment.Bottom,
                 modifier = Modifier
@@ -299,6 +356,7 @@ fun ChatBottomBar(
                     contentPadding = PaddingValues(),
                 )
                 TextField(
+                    readOnly = LocalInspectionMode.current,
                     modifier = Modifier
                         .clip(RoundedCornerShape(textFieldContainerRadius))
                         .hazeBlur(
@@ -312,6 +370,7 @@ fun ChatBottomBar(
                         .heightIn(max = 200.dp)
                         .align(Alignment.CenterVertically)
                         .weight(1f)
+                        .focusRequester(focusRequester)
                         .onFocusChanged { isFocused = it.isFocused },
                     state = textFieldState,
                     contentPadding = PaddingValues(
